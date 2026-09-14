@@ -62,11 +62,13 @@ LEDGER_REL = Path("_brain") / "read-consent.yaml"
 
 
 def vault_root() -> Path | None:
-    """Resolve the vault root the same way the scheduled routines do --
-    fixed for this machine, matching _common.ps1's $VaultRoot."""
-    fixed = Path(r"C:\Users\SvenvonWangenheim\research-os\vault")
-    if fixed.is_dir():
-        return fixed
+    """Resolve the vault root relative to this file, the same way the
+    scheduled routines derive $VaultRoot in _common.ps1: repo_root/vault,
+    where repo_root is four levels up (hooks -> plugin root -> plugins ->
+    repo root). Portable across machines/users -- no hardcoded path."""
+    root = Path(__file__).resolve().parents[3] / "vault"
+    if root.is_dir():
+        return root
     return None
 
 

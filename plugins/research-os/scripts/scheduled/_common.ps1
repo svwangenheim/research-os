@@ -12,8 +12,11 @@ and uncommitted. Granting those directories is now derived from one place --
 vault/_brain/projects/*.md frontmatter -- instead of being hardcoded per script.
 #>
 
-$VaultRoot = "C:\Users\SvenvonWangenheim\research-os\vault"
-$PluginRoot = "C:\Users\SvenvonWangenheim\research-os\plugins\research-os"
+# Derived from this script's own location, not hardcoded, so it works on
+# any machine/user: scripts\scheduled -> plugins\research-os -> plugins -> repo root.
+$PluginRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$RepoRoot = Split-Path -Parent (Split-Path -Parent $PluginRoot)
+$VaultRoot = Join-Path $RepoRoot "vault"
 
 # `claude -p` writes UTF-8 to stdout. Windows PowerShell 5.1 decodes a native
 # command's output using [Console]::OutputEncoding, which on this machine
