@@ -64,7 +64,7 @@ LEDGER_REL = Path("_brain") / "read-consent.yaml"
 def vault_root() -> Path | None:
     """Resolve the vault root the same way the scheduled routines do --
     fixed for this machine, matching _common.ps1's $VaultRoot."""
-    fixed = Path(r"C:\Users\dzsve\research-os\vault")
+    fixed = Path(r"C:\Users\SvenvonWangenheim\research-os\vault")
     if fixed.is_dir():
         return fixed
     return None
