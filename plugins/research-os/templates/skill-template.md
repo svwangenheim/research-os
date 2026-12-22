@@ -13,7 +13,7 @@ Write something else when:
 - The behaviour must happen *every* time regardless of context — that is a **hook**.
 - It states what Claude must always do in a domain — that is a **rule**.
 - It is standing knowledge rather than a procedure — that is a **reference**.
-- It is one person's recurring busywork rather than generalizable research machinery — that is a **procedure** in `_brain/procedures/`, authored through `/automate`. Procedures may call skills; skills never call procedures.
+- It is one person's recurring busywork rather than generalizable research machinery.
 
 ---
 

@@ -1,7 +1,6 @@
 # Scheduled agents
 
-Seven hand-authored routines, plus any number of procedure-driven schedules
-(§ below), keep the second brain, the wikis, and the projects' numeric claims
+Three hand-authored routines keep the second brain, the wikis, and the projects' numeric claims
 current without manual prompting. They follow the plan's automation principle:
 **detection is autonomous; mutation is bounded and supervised.** A scheduled run
 never canonicalizes a wiki, never creates calendar events, and never writes into
@@ -23,8 +22,7 @@ repos are on OneDrive with Files-On-Demand, where directory traversal runs
 ~20x slower than local (measured: `git status` 0.7s vs. a depth-2 `find` 3.8s
 for 68 files) — letting a routine's prompt explore project directories
 itself is slow enough to look hung. A routine prompt must say not to explore
-and must supply the scan instead. (Both findings, and the incident that
-surfaced them, are in `docs/13-the-automation-layer.md`.)
+and must supply the scan instead.
 
 ## How this is actually wired up
 
@@ -44,15 +42,10 @@ at full fidelity, and nothing has to leave this machine.
   builds the routine's prompt, and calls `claude -p` with a scoped
   `--allowedTools` list and `--permission-mode acceptEdits` (never
   `--dangerously-skip-permissions` — the allowlist is the actual safety
-  boundary: for instance, the nightly-consolidation script's allowlist has
-  no `git push`, so it's structurally incapable of pushing even if it tried).
+  boundary: no routine's allowlist contains `git push`, so none can push).
   Output is logged to `vault/_brain/scheduled-logs/<date>/<routine>_<time>.log`
   (gitignored in the vault's own repo) so every unattended run leaves a
-  reviewable trail. Dated-folder-first rather than routine-first, and without
-  the leading dot `.scheduled-logs` used to carry — that dot made the whole
-  directory invisible in Obsidian's file explorer, and grouping by day means
-  one day's morning brief, nightly consolidation, and pending sweep sit next
-  to each other instead of scattered across separate routine folders.
+  reviewable trail.
 - `plugins/research-os/scripts/scheduled/_common.ps1` — dot-sourced by each
   wrapper. It supplies `$VaultRoot`, `$PluginRoot`, a probed Python
   interpreter, `Get-LogFile`, and `Get-ProjectAddDirArgs`, which derives the
@@ -62,58 +55,18 @@ at full fidelity, and nothing has to leave this machine.
 - `--model sonnet` is pinned explicitly in every script — the default model
   hit a usage-credits requirement in headless/print mode when tested
   un-pinned; `sonnet` did not.
-- Windows Scheduled Tasks named `ResearchOS-MorningBrief`,
-  `ResearchOS-NightlyConsolidation`, `ResearchOS-NightlyReproCheck`,
-  `ResearchOS-WeeklyVaultHealthAudit`, `ResearchOS-WeeklyPlanning`, and
-  `ResearchOS-WeeklyLiteratureDelta`, each pointing at its script. Registered with
-  `schtasks /create`; inspect or remove them with `schtasks /query /tn
-  <name> /fo LIST /v` / `schtasks /delete /tn <name> /f`. They run in
-  "interactive logon" mode — only when this Windows account is logged in,
-  no stored password.
-- Each script's prompt **calls the relevant skill** where one exists
-  (`/research-os:daily-summary`, `/research-os:weekly-planning`), with an
-  explicit non-interactive override: both of those skills are written to
-  *ask conversationally* at several steps, which only works with a human
-  present — the wrapper prompt tells Claude to infer autonomously instead of
-  asking, and to draft rather than create anything requiring live
-  confirmation (calendar events, project selection). The other four have no
-  single matching skill to call — morning brief spans multiple unrelated read
-  paths, the vault-health audit runs a plugin script directly, and the two
-  detection routines below deliberately do *not* call `/peer-review` or
+- Register each script as a Windows Scheduled Task with `schtasks /create`
+  (suggested names: `ResearchOS-NightlyReproCheck`,
+  `ResearchOS-WeeklyVaultHealthAudit`, `ResearchOS-WeeklyLiteratureDelta`);
+  inspect or remove them with `schtasks /query /tn <name> /fo LIST /v` and
+  `schtasks /delete /tn <name> /f`.
+- The detection routines deliberately do *not* call `/peer-review` or
   `/discover lit`, since those skills mutate project state and a detection run
-  must not — so those four stay as directly-specified prompts.
+  must not.
 
-## The seven hand-authored routines
+## The three routines
 
-### 1. Morning brief — daily 09:00 — READ-ONLY
-
-`ResearchOS-MorningBrief` / `scripts/scheduled/morning-brief.ps1`
-
-> Read-only morning brief. Do not modify any file. Report, in a few lines:
-> what's pending across my active projects (scan each project's
-> `passport.yaml` `pipeline.current_stage` and open plan items — discover
-> project paths from `_brain/projects/*.md`'s Orientation section; if none
-> are recorded yet, say so and skip this part rather than guessing), the
-> single next step per project, any due engram spaced-repetition reviews
-> (read `_brain/learning/`'s FSRS state; report a count, don't run
-> `/recall`), and today's calendar if the Microsoft 365 connector is
-> authorized (skip gracefully, note once, if not). No writes.
-
-### 2. Nightly consolidation — daily 22:00 — BOUNDED MUTATION
-
-`ResearchOS-NightlyConsolidation` / `scripts/scheduled/nightly-consolidation.ps1`
-
-> Run `/research-os:daily-summary` — but non-interactively, since this is an
-> unattended scheduled run: autonomously detect touched projects today
-> (git activity + `_brain/projects/*.md`'s Orientation section) instead of
-> asking, then proceed through its steps without stopping to confirm. Still
-> respect its guardrails exactly: never push or open a PR, never fail the
-> whole run over an unauthorized connector, never touch the thematic wikis.
-> Afterward, flag — don't act on — any durable knowledge that looks unpushed
-> and any contradictions noticed; leave `/wiki-push` and wiki
-> canonicalization for me.
-
-### 3. Weekly vault-health audit — Fridays 15:00 (before planning) — READ-ONLY
+### 1. Weekly vault-health audit — Fridays 15:00 — READ-ONLY
 
 `ResearchOS-WeeklyVaultHealthAudit` / `scripts/scheduled/weekly-vault-health-audit.ps1`
 
@@ -124,19 +77,7 @@ at full fidelity, and nothing has to leave this machine.
 > sources. Do not remediate and do not invoke `/wiki-maintain`
 > automatically — this is a report I act on by hand.
 
-### 4. Weekly review + planning — Fridays 16:30 — DRAFT
-
-`ResearchOS-WeeklyPlanning` / `scripts/scheduled/weekly-planning.ps1`
-
-> Run `/research-os:weekly-planning` — but non-interactively and in draft
-> mode: infer last week's check-off status per goal from git commit
-> activity instead of asking (label anything genuinely unclear rather than
-> guessing), infer this week's likely goals/timeslots from unresolved
-> threads in the daily notes, and propose calendar blocks checked against
-> the existing calendar but do **not** create them under any circumstances —
-> leave every proposed block in the weekly file for me to confirm by hand.
-
-### 5. Nightly reproducibility check — daily 03:00 — READ-ONLY, SILENT ON PASS
+### 2. Nightly reproducibility check — daily 03:00 — READ-ONLY, SILENT ON PASS
 
 `ResearchOS-NightlyReproCheck` / `scripts/scheduled/nightly-repro-check.ps1`
 
@@ -161,7 +102,7 @@ This routine detects the drift that `claim-reconcile.py` flags at write time but
 that nobody acts on, and it does it while you are not looking. It does **not**
 call `/peer-review --replicate` — that skill mutates project state.
 
-### 6. Weekly literature delta — Mondays 08:00 — SEARCH + DIFF, SILENT ON NOTHING-NEW
+### 3. Weekly literature delta — Mondays 08:00 — SEARCH + DIFF, SILENT ON NOTHING-NEW
 
 `ResearchOS-WeeklyLiteratureDelta` / `scripts/scheduled/weekly-literature-delta.ps1`
 
@@ -185,50 +126,6 @@ evaluated goes on the list, kept and dropped alike, so the same paper is not
 re-surfaced next week. Nothing enters `bibliography.bib` or a wiki without
 `/wiki-ingest`, which stays command-invoked.
 
-### 7. Pending sweep — daily 18:00 — READ-ONLY, no `claude` invocation at all
-
-`ResearchOS-PendingSweep` / `scripts/scheduled/pending-sweep.ps1`
-
-Sweeps every project for uncommitted work, unpushed commits, and unchecked
-`wiki-links.md` items into `vault/_brain/.pending-actions.yaml`, then
-refreshes the weekly plan's generated block, the week dashboard, and the
-procedure promotion status. **Contains no `claude` invocation** — detection is
-pure computation, so it costs nothing and cannot go wrong in an interesting
-way. Acting on the queue happens only through `/pending`, which asks once per
-project and records the answer in `automation-consent.yaml`. This is the
-shape to copy for a future routine: if the job is deterministic, run the
-script, not a model.
-
-## Procedure-driven scheduling (2026-08-12) — a different mechanism, same safety shape
-
-The seven routines above are hand-authored: one `.ps1` file each, registered
-by hand. As of the executable-procedure layer (`docs/13-the-automation-layer.md`),
-a personal procedure in `_brain/procedures/` can declare its own `schedule:`
-frontmatter and register **itself** — the whole deploy step (guide step 5) is
-that one declaration:
-
-```bash
-python scripts/automate_schedule.py --root <vault> --name <procedure>          # register
-python scripts/automate_schedule.py --root <vault> --name <procedure> --off    # unregister
-python scripts/automate_schedule.py --root <vault> --list                      # declared-vs-registered drift
-```
-
-One shared wrapper, `scripts/scheduled/automate-procedure.ps1 -Name <procedure>`,
-handles every scheduled procedure — no new `.ps1` file per procedure. Same
-runner semantics as an interactive `/automate run`: `[ai]` executes, `[human]`
-stops and leaves a note (a scheduled run never guesses past a human step),
-`[veto]` refuses. Currently registered:
-
-| Task | Procedure | Schedule |
-|---|---|---|
-| `ResearchOS-Automate-admin-deadline-sweep` | `admin-deadline-sweep` | weekly Monday 08:00 |
-| `ResearchOS-Automate-wiki-hygiene` | `wiki-hygiene` | weekly Friday 14:00 |
-| `ResearchOS-Automate-dz-dashboard-health` | `dz-dashboard-health` | weekly Friday 15:00 |
-| `ResearchOS-Automate-admin-supervisor-brief` | `admin-supervisor-brief` | weekly Friday 16:00 |
-
-`automate_schedule.py --list` is the source of truth for this table, not this
-file — re-run it rather than trusting these rows if they might have drifted.
-
 ## Notification discipline: push on failure, silence on success
 
 **A routine reports only when there is something to do. Silence is the
@@ -245,12 +142,8 @@ down to zero within a fortnight.
 | Nightly repro check | any claim is FAIL, STALE, or UNMATCHED | every claim is PASS or EXPLAINED — prints `REPRO OK` only |
 | Weekly literature delta | a genuinely new, directly-relevant paper survives the filter | nothing survives — prints `LIT DELTA: none` only |
 
-The two informational routines (morning brief, weekly planning) are the
-deliberate exception: you asked for those, they are scheduled to a moment you
-are actually reading, and their content is a plan rather than an alarm. The
-detection routines are not in that category and must not drift into it. If a
-detection routine starts producing output most runs, the filter is too loose —
-tighten the filter, do not learn to ignore the output.
+If a detection routine starts producing output most runs, the filter is too
+loose — tighten the filter, do not learn to ignore the output.
 
 Both write a full log to `vault/_brain/scheduled-logs/<date>/` regardless.
 Silence in the notification is not silence in the record: the detail is there
@@ -260,12 +153,9 @@ when you go looking for it, which is the only time it is worth reading.
 
 - No autonomous wiki canonicalization, merging, or synthesis — that stays
   command-invoked and verifier-gated.
-- No calendar events created without a human confirm.
-- No pushes or PRs — nightly consolidation commits locally only, structurally
-  enforced by its script's `--allowedTools` allowlist (no `git push`).
-- The three read-only routines (morning brief, vault-health audit, nightly repro
-  check) make no writes at all — also structurally enforced (no `Write`/`Edit`/
-  mutating `Bash` in their allowlists). The literature delta's `Write` is scoped
+- No pushes or PRs — no allowlist contains `git push`.
+- The vault-health audit and the repro check make no writes at all (no
+  `Write`/`Edit` in their allowlists). The literature delta's `Write` is scoped
   to the single seen-list path.
 - No routine ingests a source, edits `bibliography.bib`, or writes a
   disposition into `passport.yaml`. Detection is autonomous; the corpus and the
@@ -297,9 +187,7 @@ The local design inverts each of those three properties deliberately:
 | Granting | implicit, at attach time | explicit, per script, visible in one line of PowerShell |
 | Blast radius | whatever the account can reach | this machine, this working directory, this allowlist |
 
-The allowlist is the actual safety boundary, not the prompt. The nightly
-consolidation script is structurally incapable of pushing because its allowlist
-has no `git push`, not because its prompt asks it not to. The repro check cannot
+The allowlist is the actual safety boundary, not the prompt. The repro check cannot
 write to `passport.yaml` because it has no `Write` at all. Prompt instructions
 are advice; an omitted tool is a wall.
 

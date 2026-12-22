@@ -157,14 +157,14 @@ Workflow:
 Full verification + score enforcement + submission checklist.
 
 Workflow:
-1. Confirm the ARS integrity gate has passed (`passport.yaml` `integrity.unresolved` is empty) — if not, stop and point to `/peer-review`.
-2. Run `/peer-review --all` (comprehensive review) if not done recently.
+1. Confirm the ARS integrity gate has **run and passed on this version of the paper**. All three must hold: `passport.yaml` `integrity.last_gate` is set; it is later than the newest change to the manuscript, bibliography, tables, or figures under `04_paper/academic_paper/`; and `integrity.unresolved` is empty. An empty `unresolved` alone proves nothing — it is also the template default of a project where the gate never ran. If any condition fails, stop and point to `/peer-review`.
+2. Run `/peer-review --all` (comprehensive review) unless its report is newer than the last manuscript change.
 3. Run `/submit environment` if the lockfiles or `03_analysis/replication/computational_requirements.md` are missing or older than the newest analysis script. An unresolved unseeded-randomness warning from that mode blocks this gate.
 4. Run `/submit audit` (replication audit) if not done recently.
 5. Check the score gate: overall aggregate >= 95, all components >= 80 (`${CLAUDE_PLUGIN_ROOT}/rules/quality.md` Section 1).
 6. Save the gate summary to `04_paper/submission/quality_gate.md`, updating in place, and refresh the dashboard: run `/dashboard`.
 7. **If PASS:** generate the cover letter draft (`${CLAUDE_PLUGIN_ROOT}/skills/submit/templates/cover-letter.tex`) and the submission checklist (`${CLAUDE_PLUGIN_ROOT}/skills/submit/templates/submission-checklist.md`) to `04_paper/submission/`. Remind the user to run `/submit ai-disclosure [venue]` if the target venue requires one, and `/submit format-convert [style]` if the target journal's citation convention differs from the project default.
-8. **If FAIL:** list blocking issues (component scores below 80, overall below 95, unresolved integrity items, or an unseeded randomized pipeline) and stop.
+8. **If FAIL:** list blocking issues (component scores below 80, overall below 95, a missing or outdated integrity gate, unresolved integrity items, or an unseeded randomized pipeline) and stop.
 
 ---
 

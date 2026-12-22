@@ -138,7 +138,7 @@ Step 3 audits **forward**: for a source already in `10_sources/`, is it
 summarized well? This step audits **backward**: is there a source that
 should be in `10_sources/` at all, but isn't?
 
-Added 2026-08-12, from the first `/workflow-audit`'s own refinement of the
+Added 2026-08-12, from an earlier workflow audit's own refinement of the
 wiki-push backlog problem: *"I should be reminded to search for missing
 papers and include them in the sources folder and to run wiki-ingest more
 often"* — a reliability gap, not a missing capability (`/wiki-ingest`
@@ -226,6 +226,8 @@ disagreements, tensions, and open questions; explain how findings build on,
 contradict, or refine each other; link to all relevant summaries and
 canonical pages; include a retrieval map where useful.
 
+**A contradiction needs proof from both sides.** Before recording one, quote the exact sentence from each note with its path and line, and re-open both files to confirm the quotes are there word for word. Check that the two claims concern the same outcome, population, period, and method; otherwise it is a difference, not a contradiction. Anything that fails is not written, only listed in the report as "unproven tension".
+
 Also refresh the calling project's `wiki-links.md`, if one exists and this
 maintenance pass changed what it should retrieve.
 
@@ -256,7 +258,7 @@ Auto-write is only safe because it is reviewable. This mode is the review.
 
 1. Find every auto-written change: `git -C "<VAULT_ROOT>" log --oneline --grep="^wiki(auto):"` (add `--since` when given), and every `## Changelog` line tagged `auto`.
 2. Present them grouped by note, each with its council tally, the triggering session, and a one-line diff summary.
-3. Flag for closer attention: anything that passed **4 of 5** (a critic objected and was outvoted), anything appended to a page that has taken three or more auto-writes in the window (a page accreting without a human ever reading it), and any contradiction appended without a matching source.
+3. Flag for closer attention: anything that passed **4 of 5** (a critic objected and was outvoted), anything appended to a page that has taken three or more auto-writes in the window (a page accreting without a human ever reading it), and any contradiction appended without a verified quote from both sides.
 4. Offer to revert a batch: `git -C "<VAULT_ROOT>" revert <sha>`.
 
 **Read the tallies as calibration data, not just as a log.** If the 4-of-5

@@ -25,8 +25,8 @@ Three rules, in priority order:
 | Model / effort | Agents | Why |
 |---|---|---|
 | **opus / xhigh** | `methods-referee`, `domain-referee`, `editor`, `verifier`, `claim-verifier`, `strategist-critic`, `theorist-critic` | The gate-keepers. Identification, proofs, citation triangulation, anachronism audit, desk-reject decisions. A wrong "looks fine" here is the expensive one. |
-| **opus / high** | `theorist`, `strategist`, `writer-critic`, `coder-critic`, `orchestrator`, `wiki-promotion-council`, `engram-curriculum-architect`, `engram-assessor` | Genuine reasoning under constraints. `coder-critic` runs 16 check categories over numerical discipline. `wiki-promotion-council` decides what enters a permanent knowledge base *and* licenses auto-writes. `engram-assessor` grades blind. |
-| **sonnet / high** | `writer`, `coder`, `data-engineer`, `librarian-critic`, `explorer-critic`, `storyteller-critic`, `code-reviewer`, `python-reviewer`, `wiki-librarian`, `engram-artifact-smith` | Generation with a stronger critic downstream, or review against an explicit rubric. |
+| **opus / high** | `theorist`, `strategist`, `writer-critic`, `coder-critic`, `orchestrator`, `wiki-promotion-council` | Genuine reasoning under constraints. `coder-critic` runs 16 check categories over numerical discipline. `wiki-promotion-council` decides what enters a permanent knowledge base *and* licenses auto-writes. |
+| **sonnet / high** | `writer`, `coder`, `data-engineer`, `librarian-critic`, `explorer-critic`, `storyteller-critic`, `code-reviewer`, `python-reviewer`, `wiki-librarian` | Generation with a stronger critic downstream, or review against an explicit rubric. |
 | **sonnet / medium** | `librarian`, `explorer`, `storyteller`, `guide-writer` | Search, collection, and drafting where the paired critic carries the judgment. |
 | **haiku / low** | *(none currently)* | Reserved for genuinely mechanical helpers — a citation reformatter, a bib-key normalizer. No current agent qualifies. |
 

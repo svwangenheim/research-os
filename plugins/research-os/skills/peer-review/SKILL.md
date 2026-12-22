@@ -41,6 +41,7 @@ State lives in **`passport.yaml`** (schema: `${CLAUDE_PLUGIN_ROOT}/templates/pas
 
 Adapted from ARS. `/peer-review` is the sole invoker: no other skill triggers this gate, and the editor may not be dispatched until it returns PASS (`${CLAUDE_PLUGIN_ROOT}/rules/permissions.md`: editor's REQUIRES includes "the integrity gate has passed").
 
+0. **Consistency check first (LaTeX papers).** Run `python "${CLAUDE_PLUGIN_ROOT}/scripts/paper_coherence.py" --root <project> --markdown 04_paper/reviews/coherence_report.md`. It checks cross-references, citation keys, missing files, and whether each number in the text appears in the table it cites. Exit 1 means blocking findings: add them to `integrity.unresolved`. Exit 2 means it could not run: report that, never as a pass. If the report says numbers were not checked, repeat that to the user. Never auto-correct a number that disagrees with a table — either side may be wrong.
 1. **Dispatch verifier** (primary owner, per `quality.md` Section 3 ownership table) to run the four checks against `passport.yaml` and the manuscript:
    - **Claim tracing** — every `claim_manifest` entry traces to a real `evidence_origin` (a `bibkey` in `literature_corpus`, `data:<path>`, `analysis:<script>`, or `reasoning`). Sets `claims_verified` / `claims_total`.
    - **Citation triangulation** (co-owned with methods-referee) — every cited reference checked against Semantic Scholar, OpenAlex, Crossref, and arXiv. Unverifiable -> `% UNVERIFIED`; fabricated or contradicted -> FAIL. Sets `citations_triangulated`.

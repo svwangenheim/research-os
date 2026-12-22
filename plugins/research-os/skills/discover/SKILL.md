@@ -205,7 +205,7 @@ Generate:
 
 ### `/discover feasibility <idea>` — Single-Idea Feasibility Triage
 
-Added 2026-08-12, from a real gap the first `/workflow-audit` found: `ideate`
+Added 2026-08-12, from a real gap an earlier workflow audit found: `ideate`
 generates *new* ideas from a topic; there was no lightweight front door for
 the opposite, much more common case — **you already have one idea** and want
 it stress-tested before committing to a full discovery interview. Evidence,

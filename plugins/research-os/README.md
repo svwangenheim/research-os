@@ -5,21 +5,18 @@ This document covers the `plugins/research-os/` folder within the [research-os](
 ## Contents
 
 - [Motivation](#motivation)
-- [The four layers](#the-four-layers)
-- [Two roles: research assistant and personal assistant](#two-roles-research-assistant-and-personal-assistant)
+- [The two layers](#the-two-layers)
 - [Getting started](#getting-started)
 - [Common workflows](#common-workflows)
 - [Skills vs. agents](#skills-vs-agents)
 - [Every skill and agent](#every-skill-and-agent)
   - [Research workflow](#research-workflow-the-academic-pipeline)
   - [Wiki & knowledge](#wiki--knowledge)
-  - [Second brain & admin](#second-brain--admin)
-  - [Learning (engram)](#learning-engram)
-  - [Coding](#coding)
-  - [Other / general-purpose](#other--general-purpose)
+  - [Session & maintenance](#session--maintenance)
+  - [Code review & documentation agents](#code-review--documentation-agents)
 - [Layout](#layout)
 - [Acknowledgments](#acknowledgments)
-- [Scheduled admin routines](#scheduled-admin-routines)
+- [Scheduled routines](#scheduled-routines)
 - [Privacy](#privacy)
 - [Plugin internals](#plugin-internals)
 
@@ -29,26 +26,13 @@ research-os is a single AI research assistant setup that works across every rese
 
 Every AI conversation otherwise starts from a blank slate: you re-explain your project each time, ideas raised mid-conversation are lost, and your notes never reach your AI assistant. At the same time, research work involves a lot of repetitive scaffolding — folder structures, literature reviews, citation formatting, replication packages — that a disciplined process can largely handle for you, provided something actually enforces that process. research-os is built to solve both: a system that retains context, and a system that does not skip steps.
 
-## The four layers
+## The two layers
 
 **1. A research pipeline — a declared graph, not a waterfall.** Discover a question → design the strategy → analyze the data → write the paper → get it peer-reviewed → revise → submit. Each phase has a specialist "worker" agent and, in most phases, a paired "critic" agent whose sole job is to find problems in the worker's output — critics cannot edit files, and workers cannot grade their own work. This part is built on [clo-author](https://github.com/hugosantanna/clo-author), with [ARS](https://github.com/Imbad0202/academic-research-skills)'s integrity checks incorporated (see [Acknowledgments](#acknowledgments)).
 
 The dependency structure between phases is machine-readable (`graph/pipeline.json`) rather than implied by prose, and nothing in it stores state — a node's status (ready, blocked, done, stale) is recomputed on every call from the graph plus the filesystem plus `passport.yaml`, so it cannot silently drift from reality. `python3 scripts/graph.py next` returns the true *ready frontier* — often more than one node at once, since real work fans out and a waterfall model would hide that — and a project that already has data can enter straight at `/strategize` instead of always starting at `/discover`. `graph.py dot --mermaid` renders the current graph as a diagram on demand.
 
-**2. A two-layer knowledge base.** `_brain/` is your personal space — profile, daily/weekly notes, project journals, your own synthesis. Alongside it sit one or more **thematic wikis** — Claude-maintained knowledge bases, one per research theme, that absorb every paper, dataset, and method you feed them and continuously rewrite themselves to stay current rather than simply accumulating notes. You read the wikis; you do not edit them directly.
-
-**3. A learning layer.** Built on [engram](https://github.com/nagisanzenin/engram), vendored directly into this plugin: point it at anything that was unclear, and it teaches the concept properly — a first-principles breakdown, Socratic dialogue, tested recall — then schedules spaced-repetition reviews so it is retained.
-
-**4. A personal automation layer.** Distinct from the pipeline above: this is *your own* recurring busywork, not generalizable research machinery, and it never ships as a research-os skill itself. `_brain/procedures/` holds procedures you or Claude write down; `/automate` authors (`new`), runs (`run`), inventories (`list`/`status`/`map`), and schedules (`schedule`) them. There is no promotion gate — a procedure is runnable the moment it validates, drafted either in dialogue or seeded from evidence mined out of your own past sessions (`scripts/mine_sessions.py`). Every step is tagged `[ai]` (Claude executes it), `[human]` (stops and asks — a scheduled run hits this and correctly just stops rather than guessing), `[external]` (hands off to another named tool or skill), or `[veto]` (refuses unconditionally, no plan emitted past it). Procedures may call research-os skills; skills never call procedures — one direction only. See `docs/13-the-automation-layer.md` for the full design history.
-
-## Two roles: research assistant and personal assistant
-
-The skills described here serve two distinct functions within one system:
-
-- **Research assistant** — the pipeline and the wikis. This is the part that helps you conduct the research itself: finding the literature, designing the strategy, running the analysis, writing the paper, navigating peer review, and maintaining a knowledge base that improves with every source you add.
-- **Personal assistant** — the daily and weekly admin routines and the learning layer. This is the part that tracks your work: what happened today, what is planned for the week, what is due for review, and what you asked to actually learn rather than delegate outright.
-
-You do not need to track which role is active at a given moment. Running `/checkpoint` at the end of a session, `/daily-summary` at the end of a day, `/weekly-planning` at the end of a week, and `/learn` whenever something is unclear is enough — the system routes the rest.
+**2. A two-layer knowledge base.** `_brain/` is your personal space — profile, project journals, your own synthesis. Alongside it sit one or more **thematic wikis** — Claude-maintained knowledge bases, one per research theme, that absorb every paper, dataset, and method you feed them and continuously rewrite themselves to stay current rather than simply accumulating notes. You read the wikis; you do not edit them directly.
 
 ## Getting started
 
@@ -72,7 +56,6 @@ claude plugin install research-os@research-os
 **4. Do something.** Pick whichever matches what's in front of you:
 - Have a research question? → `/create-project "does X affect Y"`
 - Have a paper or dataset worth preserving? → `/wiki-ingest paper.pdf`
-- Something was unclear (a method, a piece of code, anything)? → `/learn`
 - Want the full inventory? → the tables below, or `/research-os-help list`
 
 ## Common workflows
@@ -81,9 +64,7 @@ claude plugin install research-os@research-os
 
 **Ingesting a paper** — `/wiki-ingest paper.pdf` extracts the source, writes a proper summary page, updates or creates the relevant concept, method, and dataset pages in the wiki, and links everything together. The next time this topic comes up in any project, `/wiki-pull` retrieves it automatically.
 
-**Closing a work session** — `/checkpoint` records what happened and what comes next in that project's journal note, so the next session — yours or a future Claude's — does not start from zero. At the end of the day, `/daily-summary` rolls that up across every project touched, along with a scan of Slack and mail for anything relevant; `/weekly-planning` does the same at the end of the week, checking what actually happened against what was planned.
-
-**Encountering something unclear** — `/learn` (no need to name the topic — point it at whatever was unclear) breaks it into a first-principles concept map, teaches it Socratically (prompting you to generate answers rather than reading them to you), and schedules a review so it is still retained a month later.
+**Closing a work session** — `/checkpoint` records what happened and what comes next in that project's journal note, so the next session — yours or a future Claude's — does not start from zero.
 
 ## Skills vs. agents
 
@@ -146,64 +127,24 @@ Agents dispatched by the above (not called directly):
 | `wiki-librarian` | all of the above | Enforces the two-layer knowledge model's standards behind the scenes. |
 | `wiki-promotion-council` | `/wiki-push`, `/wiki-ingest`, `/wiki-maintain` | Five independent critics vote on whether a note may enter the wiki. The gate that licenses writing without being asked. |
 
-### Second brain & admin
+### Session & maintenance
 
 | Skill | What it's for |
 |---|---|
 | `/checkpoint` | End-of-session save: what happened and what's next, into the project's journal. |
-| `/daily-summary` | End-of-day routine: commits the day's work, writes a summary, checks Slack/mail for anything relevant. |
-| `/week` | Refresh the live week view — pull the calendar, reconcile the plan, regenerate the week page. |
-| `/weekly-planning` | End-of-week routine: reviews plan against reality, sets next week's goals, proposes calendar blocks. |
 | `/pending` | Clear the backlog across every project — uncommitted work, unpushed commits, unpushed wiki knowledge — grouped by project, asked once and remembered. |
-| `/automate` | Author and run your own recurring procedures (`_brain/procedures/`) — no promotion gate, runnable the moment one validates. |
-| `/workflow-audit` | Inventory the recurring work across your roles and score it, so the highest-leverage processes become procedures. |
 | `/check-update-upstream-repos` | Checks whether the open-source projects this system is built on have changed since last reviewed. |
 | `/research-os-help` | The front door — "what's next," "what can this do," or a full plain-language walkthrough of the system. |
 
 No dedicated agents in this group — these skills operate directly, without dispatching a named worker.
 
-### Learning (engram)
-
-| Skill | What it's for |
-|---|---|
-| `/learn` | Learn a concept properly — first-principles teaching, Socratic dialogue, tested recall. |
-| `/recall` | A two-minute daily habit: clear whatever is due for spaced-repetition review. |
-| `/coach` | Track learning progress — retention stats, a dashboard, tuning how the tutor teaches. |
-
-| Agent | Dispatched by | What it does |
-|---|---|---|
-| `engram-curriculum-architect` | `/learn` | Breaks a topic into a first-principles concept map before teaching begins. |
-| `engram-assessor` | `/learn`, `/coach` | Grades what was produced — deliberately blind to the conversation so it cannot be swayed. |
-| `engram-artifact-smith` | `/learn` | Builds an interactive HTML explainer for a concept that keeps causing difficulty. |
-
-### Coding
-
-| Skill | What it's for |
-|---|---|
-| `/python-patterns` | Pythonic idioms and best practices while coding. |
-| `/python-testing` | pytest/TDD guidance while writing tests. |
-| `/documentation-lookup` | Pull current library documentation instead of relying on training data. |
-| `/git-workflow` | Branching, commit conventions, merge-vs-rebase guidance. |
+### Code review & documentation agents
 
 | Agent | Dispatched by | What it does |
 |---|---|---|
 | `python-reviewer` | after Python edits | PEP 8, security, and performance review. |
 | `code-reviewer` | after any code change | A senior-engineer-style review pass. |
-
-### Other / general-purpose
-
-| Skill | What it's for |
-|---|---|
-| `/article-writing` | Long-form writing — blog posts, guides, newsletters — in a consistent voice. |
-| `/content-engine` | Turn one idea into platform-native content for X, LinkedIn, TikTok, YouTube, newsletters. |
-| `/exa-search` | Neural web, code, and company search. |
-| `/prompt-optimizer` | Feed it a rough prompt and get back a sharper one — never runs the task itself. |
-| `/frontend-slides` | Build an animated HTML presentation, or convert a PowerPoint into one. |
-| `/data-scraper-agent` | Stand up a free, scheduled scraper for any public data source. |
-
-| Agent | Dispatched by | What it does |
-|---|---|---|
-| `guide-writer` | writing-focused skills above | Writes documentation and guide pages in a pedagogical, tutorial voice. |
+| `guide-writer` | on request | Writes documentation and guide pages in a pedagogical, tutorial voice. |
 
 ## Layout
 
@@ -213,20 +154,20 @@ No dedicated agents in this group — these skills operate directly, without dis
 |---|---|
 | `skills/` | All the slash commands above. |
 | `agents/` | All the worker/critic agents above. |
-| `hooks/` | Small scripts that fire on session start/stop/compact — nudges (due learning reviews, unpushed wiki knowledge), guardrails. |
+| `hooks/` | Small scripts that fire on session start/stop/compact — guardrails and nudges (such as unpushed wiki knowledge). |
 | `rules/` | The governance rules agents follow (permissions, quality gates, wiki conventions). |
 | `graph/` | `pipeline.json` — the pipeline as a declared, executable dependency graph — plus its `schema.md`. Evaluated by `scripts/graph.py`; kept consistent with `rules/permissions.md` by `graph.py selftest`. |
-| `scripts/` | The status line, the wiki map generator, the dashboard renderer, the learning engine, the automation-layer scripts (`automate_run.py`, `automate_schedule.py`, `mine_sessions.py`), the graph evaluator, the plugin's own consistency checkers, and the scheduled routines. |
+| `scripts/` | The status line, the wiki map generator, the dashboard renderer, the graph evaluator, the plugin's own consistency checkers, and the scheduled routines. |
 | `output-styles/` | Response styles for academic writing and for refereeing, selectable via `outputStyle`. |
-| `templates/` | Every scaffold the plugin installs — vault root docs, `.obsidian` config, `_brain/` folder READMEs and placeholders, wiki-note and brain-note templates, the eight generic wiki-folder READMEs, the personal-procedure template. Nothing scaffolded exists only as skill prose — see [Plugin internals](#plugin-internals). |
+| `templates/` | Every scaffold the plugin installs — vault root docs, `.obsidian` config, `_brain/` folder READMEs and placeholders, wiki-note and brain-note templates, the eight generic wiki-folder READMEs. Nothing scaffolded exists only as skill prose — see [Plugin internals](#plugin-internals). |
 | `state/` | Tracks the upstream repos this is built on, so drift can be flagged. |
-| `docs/`, `gold/`, `references/` | Vendored engram pedagogy docs, its grading gold-set, and reference material such as the [scheduled-agent specs](references/scheduled-agents.md). |
+| `references/` | Reference material such as the [scheduled-agent specs](references/scheduled-agents.md). |
 
 **The vault** (lives outside this plugin — see [Privacy](#privacy)):
 
 | Dir | Contents |
 |---|---|
-| `_brain/` | Your personal space — profile, daily/weekly notes, thoughts, project journals, personal and cross-theme synthesis. |
+| `_brain/` | Your personal space — profile, thoughts, project journals, personal and cross-theme synthesis. |
 | `<theme>/` (e.g. `cognitive-load/`) | One thematic wiki per research area, each with the same numbered layout: `00_inbox` → `90_synthesis`. |
 | `_templates/` | Shared note templates used by every wiki and `_brain/`. |
 | `index.md` | Cross-wiki catalog. |
@@ -235,14 +176,13 @@ No dedicated agents in this group — these skills operate directly, without dis
 
 - [clo-author](https://github.com/hugosantanna/clo-author) — the base research pipeline (skills, agents, hooks, rules), ported in and adapted.
 - [academic-research-skills (ARS)](https://github.com/Imbad0202/academic-research-skills) — the integrity layer merged into the ported pipeline: citation triangulation, anachronism checks, PRISMA systematic-review support, multi-style citations, AI-use disclosure.
-- [engram](https://github.com/nagisanzenin/engram) — the spaced-repetition learning engine, vendored directly rather than installed as a separate plugin: the FSRS-4.5 engine, its curriculum/assessment/artifact agents, and its pedagogy docs are copied in and adapted for this system.
 - [obsidian-second-brain](https://github.com/eugeniughelbur/obsidian-second-brain) — not integrated directly, but monitored for design ideas worth adopting: the freshness/confidence note conventions, the MOC/index approach, and the original scheduled-agent design (see below) all draw on patterns from here.
 
-## Scheduled admin routines
+## Scheduled routines
 
-Seven routines run unattended, entirely **locally** — no cloud, nothing pushed anywhere: a read-only morning brief (daily), a bounded-mutation nightly consolidation (daily; commits locally, never pushes), a read-only nightly reproducibility check against the project's recorded claims (daily), a read-only weekly vault-health audit (Fridays), a draft-only weekly review and planning pass (Fridays), a weekly literature sweep on saved topics diffed against the previous week (Mondays), and a daily pending-work sweep that reports uncommitted, unpushed, and unpushed-wiki items across every project without invoking Claude at all. Each is a small PowerShell script (`scripts/scheduled/*.ps1`) registered as a Windows Scheduled Task, calling `claude -p` with a permission allowlist scoped to exactly what that routine needs — the nightly consolidation's allowlist simply has no `git push` in it, so it is structurally incapable of pushing, not merely instructed not to. The two that wrap an existing skill (`/research-os:daily-summary`, `/research-os:weekly-planning`) pass an explicit non-interactive override, since those skills normally ask conversational questions a scheduled run has no one to answer. Every run logs to `vault/_brain/scheduled-logs/<date>/` — dated-folder-first and without a leading dot, so the logs are both grouped by day and actually visible in Obsidian's file explorer (a dot-prefixed folder isn't). A personal procedure can register its own schedule the same way via `/automate schedule <name>`, reusing the same wrapper machinery.
+Three optional routines can run unattended, entirely **locally** — no cloud, nothing pushed anywhere: a nightly reproducibility check of the project's recorded claims, a weekly vault-health audit, and a weekly literature sweep diffed against the previous week. Each is a small PowerShell script (`scripts/scheduled/*.ps1`) meant to be registered as a Windows Scheduled Task, calling `claude -p` with a permission allowlist scoped to exactly what that routine needs. The nightly check and the literature sweep report only when there is something to do. Every run logs to `vault/_brain/scheduled-logs/<date>/`.
 
-See [scheduled-agents.md](references/scheduled-agents.md) for the exact schedule, prompts, and design rationale. Dry-run any of them by hand before trusting the schedule, and inspect the registered tasks with `schtasks /query /tn ResearchOS-<name> /fo LIST /v`.
+See [scheduled-agents.md](references/scheduled-agents.md) for the schedule, prompts, and design rationale. Dry-run any of them by hand before trusting the schedule.
 
 ## Privacy
 
@@ -261,8 +201,6 @@ claude plugin install research-os@research-os
 ```
 After editing anything under `plugins/research-os/`, run `claude plugin marketplace update research-os` to pick up the change. `claude plugin details research-os@research-os` shows the live component inventory and token-cost estimate.
 
-**Learning-layer state** requires `ENGRAM_HOME` to be set (in `~/.claude/settings.json`'s `env` block) to `<vault root>/_brain/learning`, so learning state lives in the second brain rather than the engine's default `~/.claude/learning/`. On Windows/Anaconda setups without a `python3` on PATH (only `python`), the vendored skills hardcode `python3` in their shell blocks — add a one-line shim (`exec python "$@"`) somewhere ahead on `PATH` rather than editing the vendored files.
-
 ### Every scaffold is a reviewable file, not skill prose
 
 Every piece of content the plugin writes into a fresh vault or wiki ships as its own file under `templates/`, never embedded only in a skill's instructions:
@@ -271,13 +209,11 @@ Every piece of content the plugin writes into a fresh vault or wiki ships as its
 |---|---|
 | Vault root docs (`CLAUDE.md`, `README.md`, `index.md`, `log.md`) | `templates/vault-root/` |
 | `.obsidian/` config (5 files) | `templates/obsidian/` |
-| `_brain/` folder READMEs (daily, weekly, thoughts, projects, synthesis, learning) | `templates/brain/folder-readmes/` |
+| `_brain/` folder READMEs (thoughts, projects, synthesis, learning) | `templates/brain/folder-readmes/` |
 | `_brain/profile.md` placeholder, empty `_brain/wikis-index.md` | `templates/brain/` |
 | The 8 generic wiki-folder READMEs (`00_inbox` → `90_synthesis`) | `templates/wiki-folder-readmes/` |
 | Wiki note templates (concept, method, dataset, entity, synthesis, source summary) | `templates/wiki-notes/` |
-| Brain note templates (daily, weekly, thought, learning, project) | `templates/brain-notes/` |
+| Brain note templates (thought, learning, project) | `templates/brain-notes/` |
 | Project scaffolds (`CLAUDE.md`, `passport.yaml`, `wiki-links.md`) | `templates/project-CLAUDE.md`, `templates/passport.yaml`, `templates/wiki-links.md` |
 
 `/wiki-setup` and `/add-thematic-wiki` both copy from this same set — nothing is re-derived or duplicated between them.
-
-**Updating the vendored engram files:** never patch `scripts/engram.py` or `agents/engram-*.md`/`skills/_shared/*` directly with local fixes — re-copy from upstream at the new commit, then re-apply the same two adaptations (engine-path and agent-spawn simplification) by hand. `/check-update-upstream-repos` flags when upstream has moved past the recorded `last_seen_sha`.

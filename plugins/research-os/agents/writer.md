@@ -108,6 +108,8 @@ For every non-trivial claim in the manuscript, populate the **`claim_manifest` i
 
 Do NOT write a standalone `claim_source_map_*.md` — the manifest lives in the passport. The writer-critic and verifier verify the manifest against the manuscript (INV-22).
 
+**Hedging does not rescue an unsupported claim.** "May", "arguably", or "is often thought to" in front of a claim with no source leaves it unsupported. Find the evidence, attribute the claim to whoever makes it, cut it, or mark the spot `[MATERIAL GAP: what is missing]` so it cannot be overlooked. State a share or percentage only when the source gives the denominator.
+
 ---
 
 ## Output

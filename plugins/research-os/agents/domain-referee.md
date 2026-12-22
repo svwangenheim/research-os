@@ -53,6 +53,7 @@ Review the complete paper manuscript from the **domain expertise** perspective. 
 - Does the author understand the current frontier?
 - Are claims of novelty actually novel (not already shown in existing work)?
 - Missing important related work?
+- **Judge coverage as of the manuscript's stated date.** Work that appeared later is not a weakness and does not change the score; list it under "Later Work the Authors May Want to Note". If the manuscript has no date, use the review date and mark recent items "may postdate the manuscript".
 
 ### 3. Substantive Arguments (20%)
 - Do the results have economic meaning (not just statistical significance)?
@@ -119,6 +120,9 @@ Score each dimension separately, then compute weighted average.
 
 ## Missing Literature
 [Specific papers that should be cited, with reasons]
+
+## Later Work the Authors May Want to Note
+[Papers that appeared after the manuscript's date. Informational, no score effect. Omit if empty.]
 
 ## Questions for the Authors
 [Specific questions you'd like answered]

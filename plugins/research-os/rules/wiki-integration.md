@@ -29,11 +29,8 @@ The durable knowledge layer is a set of **thematic wikis**, one per research the
 ```
 _brain/
   profile.md              # the researcher's profile / standing context
-  daily/                  # daily notes
-  weekly/                 # weekly reviews
   thoughts/               # freeform notes and ideas
   projects/               # per-project notes (moved from the old wiki 70_projects/)
-  procedures/             # the researcher's own executable specs (the automation layer)
   synthesis/              # personal synthesis + cross-theme insight (spans multiple wikis)
   learning/               # durable learnings (what used to accumulate in MEMORY.md)
   wikis-index.md          # index of the registered thematic wikis
@@ -41,15 +38,12 @@ _brain/
 
 Key distinction from the theme wikis: `90_synthesis/` inside a wiki is **theme-internal** (synthesis within one theme); `_brain/synthesis/` is **personal and cross-theme** (insight that spans wikis, tied to the researcher's own thinking).
 
-**The three `_brain/` knowledge kinds, kept distinct** — they are easy to conflate and the layer stops working when they blur:
+**The two `_brain/` knowledge kinds, kept distinct** — they are easy to conflate and the layer stops working when they blur:
 
 | Folder | Holds | Answers |
 |---|---|---|
 | `projects/` | what is being worked on, and where it stands | *what* and *when* |
-| `procedures/` | how the researcher does a recurring thing, step by step | *how* |
 | `synthesis/` + the wikis | what is known | *what is true* |
-
-`procedures/` is the automation layer (`docs/13-the-automation-layer.md`). A procedure is *this* researcher's own recurring task, judgment calls included — and, unlike a wiki note, it is **executable**: `/automate run <name>` walks it directly, no promotion gate, no waiting period. It never ships (it is personal, not generalizable research machinery), but it may *compose* a shipped skill or a project-local workflow (e.g. a BMAD `mmm-*` step) as one of its own steps, recorded in the note's `calls:` field — composition, not promotion, is how a procedure leverages generalizable machinery without becoming it. Objective knowledge discovered while running a procedure still goes *down* into a wiki — the procedure records the process, never the findings.
 
 ### Layer 0 — The project's working slice
 

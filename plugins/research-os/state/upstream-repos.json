@@ -4,26 +4,20 @@
     "clo-author": {
       "github": "hugosantanna/clo-author",
       "role": "Base pipeline (14 skills, 22 agents, hooks, rules) ported into this plugin's skills/agents/hooks/rules in Phase 2.",
-      "last_seen_sha": "d36c408458b0135d2ebf16072da6b0d54864f6fb",
-      "last_checked": "2026-07-23"
+      "last_seen_sha": "142c9f7d5e7199cd099039aa3c91732bafad8945",
+      "last_checked": "2026-12-22"
     },
     "academic-research-skills": {
       "github": "Imbad0202/academic-research-skills",
       "role": "ARS integrity gate, anti-sycophancy guards, PRISMA, multi-style citations, AI-disclosure — merged into the ported agents/skills in Phase 2.",
-      "last_seen_sha": "1788e08155d24da729233e3e4b480ffb53d799c6",
-      "last_checked": "2026-07-23"
-    },
-    "engram": {
-      "github": "nagisanzenin/engram",
-      "role": "Spaced-repetition learning engine. VENDORED (not a separate installed plugin) — scripts/engram.py, agents/engram-*.md, skills/_shared/{dialogue,problem}-grammar.md + explorable-contract.md, docs/, gold/ copied in directly; learn/recall/coach SKILL.md files adapted (simplified for Claude-Code-only, wiki/project linkage woven in). A diff here means: re-copy the changed upstream files, then re-apply the same adaptation by hand — not a plugin update.",
-      "last_seen_sha": "688877e0b72df3623cd7ccb6d95e0da922c83d0b",
-      "last_checked": "2026-07-23"
+      "last_seen_sha": "8fe2f06ed7059b66aa07f40e0ecbfdfb4189dfbb",
+      "last_checked": "2026-12-22"
     },
     "obsidian-second-brain": {
       "github": "eugeniughelbur/obsidian-second-brain",
       "role": "Peer LLM-maintained vault system (OKM standard). NOT integrated — watched for adoptable ideas only. research-os is deliberately more rigorous for research (immutable sources, preserved contradictions, human-readable notes); a diff here means: scan new commits for patterns worth porting (freshness/confidence conventions, MOC/index ideas, capture->graduate flow, scheduled-agent designs), never a wholesale adoption.",
-      "last_seen_sha": "ff3867b8fe95ff8a28fc2dafda3af579c739d80c",
-      "last_checked": "2026-07-23"
+      "last_seen_sha": "65e5233c8365802edc1b7ac8098093b2dfc4a2f5",
+      "last_checked": "2026-12-22"
     }
   }
 }

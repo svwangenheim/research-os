@@ -5,7 +5,7 @@ This is the unified knowledge root for research-os: one Obsidian vault holding a
 
 ## Layout
 
-- **`_brain/`** — the human's space: profile, daily/weekly notes, freeform thoughts, per-project
+- **`_brain/`** — the human's space: profile, freeform thoughts, per-project
   journals, personal + cross-theme synthesis, durable learnings. Humans write here; Claude writes
   here too (via `/checkpoint`, `/wiki-push`).
 - **`<theme>/`** (e.g. a wiki registered via `/add-thematic-wiki`) — thematic wikis. Claude maintains these

@@ -28,7 +28,7 @@ Used by `/submit format-convert`. The project default is AEA/economics author-da
 ## MLA (9th edition)
 
 - **In-text:** parenthetical author-page, no year: "(Smith 12)". No comma between author and page.
-- **Reference list:** "Works Cited," alphabetical. Journal article: `Author. "Title of Article." Journal Name, vol. X, no. Y, Year, pp. pages.`
+- **Reference list:** "Works Cited," alphabetical. Journal article: `Author. "Title of Article." Journal Name, vol. X, no. Y, Year, pp. pages. https://doi.org/xxxxx.` Give the DOI as a full `https://doi.org/` link; leave it out only if the article has none.
 - **Note:** MLA is uncommon for economics/quant social science journals — confirm the venue actually wants it before converting (more common for humanities-adjacent or interdisciplinary outlets).
 - **`biblatex` style:** `mla` (via `biblatex-mla`).
 

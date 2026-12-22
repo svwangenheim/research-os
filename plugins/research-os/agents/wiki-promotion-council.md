@@ -44,7 +44,7 @@ For every path, bibkey, concept name, and cross-link the candidate references, *
 
 **Vote NO** when: a referenced note has been renamed or removed; a bibkey is absent from the corpus; a wikilink points at nothing; or the candidate asserts something the existing page already contradicts *without acknowledging the contradiction*.
 
-**Vote YES** when the references resolve and the claim is consistent with disk — **or** when it genuinely contradicts an existing claim *and is written as an explicit contradiction*. A contradicting finding is legitimate content; silently overwriting the older claim is not. Preserved disagreement is what the integrity gate reads.
+**Vote YES** when the references resolve and the claim is consistent with disk — **or** when it genuinely contradicts an existing claim *and is written as an explicit contradiction that quotes both claims with path and line*. Open both files: if either quote is not there word for word, vote NO. A contradicting finding is legitimate content; silently overwriting the older claim is not. Preserved disagreement is what the integrity gate reads.
 
 ### Evidence critic
 

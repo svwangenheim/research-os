@@ -8,7 +8,10 @@ Enforces session-scoped guards:
 
 Reads guard configuration from .claude/state/session-guards.json (project-local
 runtime state, not shipped by the plugin).
-If no guards are active or the file doesn't exist, passes through immediately.
+If the file doesn't exist or no guard is active, passes through immediately.
+
+Fail-closed: if the file exists but cannot be read, or the hook crashes, the call
+is denied. Only edits to the guards file itself stay allowed, so it can be repaired.
 
 Hook Event: PreToolUse
 """
@@ -20,20 +23,47 @@ import sys
 from pathlib import Path
 
 
-def load_guards() -> dict:
-    """Load active guards from session state."""
+class GuardsUnreadableError(Exception):
+    """The guards file exists but its content cannot be trusted."""
+
+
+def guards_path() -> Path | None:
     project_dir = os.environ.get("CLAUDE_PROJECT_DIR", "")
     if not project_dir:
-        return {}
+        return None
+    return Path(project_dir) / ".claude" / "state" / "session-guards.json"
 
-    guards_file = Path(project_dir) / ".claude" / "state" / "session-guards.json"
-    if not guards_file.exists():
+
+def load_guards() -> dict:
+    """Load active guards. No file means no guards; a broken file raises."""
+    guards_file = guards_path()
+    if guards_file is None or not guards_file.exists():
         return {}
 
     try:
-        return json.loads(guards_file.read_text())
-    except (json.JSONDecodeError, IOError):
-        return {}
+        guards = json.loads(guards_file.read_text(encoding="utf-8-sig"))
+    except (ValueError, OSError) as exc:
+        raise GuardsUnreadableError(str(exc)) from exc
+    if not isinstance(guards, dict):
+        raise GuardsUnreadableError("expected a JSON object")
+    return guards
+
+
+def normalise(path: str, base: str = "") -> str:
+    """Absolute, `..`-free, and case- and separator-insensitive on Windows."""
+    return os.path.normcase(os.path.abspath(os.path.join(base, path)))
+
+
+def is_within(path: str, folder: str) -> bool:
+    return path == folder or path.startswith(folder.rstrip(os.sep) + os.sep)
+
+
+def is_guards_file(tool_name: str, tool_input: dict) -> bool:
+    guards_file = guards_path()
+    file_path = tool_input.get("file_path")
+    if tool_name not in ("Edit", "Write") or not file_path or guards_file is None:
+        return False
+    return normalise(file_path) == normalise(str(guards_file))
 
 
 def check_freeze(tool_name: str, tool_input: dict, guards: dict) -> tuple:
@@ -50,18 +80,17 @@ def check_freeze(tool_name: str, tool_input: dict, guards: dict) -> tuple:
         return True, ""
 
     project_dir = os.environ.get("CLAUDE_PROJECT_DIR", "")
+    target = normalise(file_path, project_dir)
 
     # .claude/ is always editable
-    if "/.claude/" in file_path or file_path.endswith("/.claude"):
+    if ".claude" in Path(target).parts:
         return True, ""
 
     # Check against allowed paths (numbered scheme: 00_admin, 01_literature,
     # 02_data, 03_analysis, 04_paper, 05_outreach, explorations, ARCHIVE)
     allowed = freeze.get("allowed_paths", [])
-    for allowed_path in allowed:
-        full_allowed = os.path.join(project_dir, allowed_path)
-        if file_path.startswith(full_allowed):
-            return True, ""
+    if any(is_within(target, normalise(p, project_dir)) for p in allowed):
+        return True, ""
 
     return False, (
         f"FREEZE ACTIVE: Edit blocked. File '{os.path.basename(file_path)}' "
@@ -106,34 +135,60 @@ def check_careful(tool_name: str, tool_input: dict, guards: dict) -> tuple:
     return True, ""
 
 
+def deny(reason: str) -> None:
+    """Emit the PreToolUse deny decision."""
+    print(json.dumps({
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": reason,
+        }
+    }))
+
+
 def main() -> int:
     """Main hook entry point."""
     try:
         hook_input = json.load(sys.stdin)
-    except (json.JSONDecodeError, IOError):
-        return 0  # Pass through on parse error
+    except (ValueError, OSError):
+        hook_input = None
+    is_readable = isinstance(hook_input, dict)
+    tool_name = hook_input.get("tool_name", "") if is_readable else ""
+    tool_input = (hook_input.get("tool_input") or {}) if is_readable else {}
 
-    tool_name = hook_input.get("tool_name", "")
-    tool_input = hook_input.get("tool_input", {})
+    try:
+        guards = load_guards()
+    except GuardsUnreadableError as exc:
+        if not is_guards_file(tool_name, tool_input):
+            deny(f"{guards_path()} cannot be read ({exc}), so /freeze and /careful cannot "
+                 f"be checked. Repair or delete that file.")
+        return 0
 
-    guards = load_guards()
-    if not guards:
+    if not any(isinstance(g, dict) and g.get("active") for g in guards.values()):
         return 0  # No guards active, pass through
+
+    if not is_readable:
+        deny("session-guard.py could not read the hook payload while a guard is active.")
+        return 0
 
     # Check freeze
     allowed, message = check_freeze(tool_name, tool_input, guards)
     if not allowed:
-        print(json.dumps({"decision": "block", "reason": message}))
+        deny(message)
         return 0
 
     # Check careful
     allowed, message = check_careful(tool_name, tool_input, guards)
     if not allowed:
-        print(json.dumps({"decision": "block", "reason": message}))
+        deny(message)
         return 0
 
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as exc:  # noqa: BLE001 - a broken guard must block, not vanish
+        deny(f"session-guard.py crashed ({type(exc).__name__}: {exc}), so it blocked the call.")
+        sys.exit(0)

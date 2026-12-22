@@ -315,7 +315,7 @@ def declared_input_digests(node: Node, ctx: Context) -> dict[str, str]:
 
 def append_run(node: Node, ctx: Context, score: int | None, run_id: str, ts: str, note: str = "") -> dict[str, Any]:
     """Append one record to the append-only run ledger. NEVER rewrites a prior
-    line -- a receipt records what was true at run time (docs/09 invariant 3).
+    line -- a receipt records what was true at run time.
     Returns the record written."""
     record: dict[str, Any] = {
         "node": node.id,

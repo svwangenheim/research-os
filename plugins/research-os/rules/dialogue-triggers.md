@@ -9,7 +9,7 @@ Implementation: `${CLAUDE_PLUGIN_ROOT}/hooks/dialogue-triggers.py`
 
 ## The problem this solves
 
-The Socratic machinery already exists and is good — `/discover`'s interview style, the eight-beat `_shared/dialogue-grammar.md`, `/wiki-pull`, `/learn`, `/recall`. What was missing is that **every one of them waits for the user to type a command.**
+The Socratic machinery already exists and is good — `/discover`'s interview style and `/wiki-pull`. What was missing is that **both wait for the user to type a command.**
 
 Two standing instructions in this repo were, until now, hopes rather than mechanisms:
 
@@ -22,7 +22,7 @@ Both are instructions to a model that may or may not remember. `continuous-learn
 
 ### 1 · Ambient offer — never a block, never an auto-execute
 
-Both existing hooks in this directory already set the precedent: `engram-session-start.sh` says *"ambient, never nagging"*; the push nudge is *"an OFFER, never an auto-write."*
+The push nudge already sets the precedent: it is *"an OFFER, never an auto-write."*
 
 A trigger **opens a dialogue**. It never makes a research judgment, never edits a file, never blocks a tool call, and never exits non-zero. Identification decisions, referee responses, and design choices stay human — that is the point of the semi-autonomous collaboration model in `profile.md`, not an obstacle to it.
 
@@ -43,17 +43,15 @@ The snooze log is also the instrument: whichever triggers get dismissed repeated
 | `learn-alongside` | PostToolUse `Edit\|Write` | path under `03_analysis/scripts/` | the explanation beat `profile.md` mandates | active |
 | `undocumented-decision` | Stop | stage flipped, no new decision record | Socratic decision-record beat | declared, not yet implemented |
 | `critic-finding` | Stop | critic returned CRITICAL/HIGH | ask what the user thinks the fix is, before patching | declared, not yet implemented |
-| `encode-worthy-confusion` | Stop | ≥2 clarifying exchanges on one concept | offer `/learn` on that concept | declared, not yet implemented |
-| `due-reviews` | SessionStart | FSRS due count > 0 | offer `/recall` | shipped (`engram-session-start.sh`) |
 | `unpushed-knowledge` | Stop | unchecked `wiki-links.md` items | remind to `/wiki-push` | shipped (session journal / push nudge) |
-| `session-close-needed` | Stop | `git status --porcelain` nonempty in the project dir | offer the session-close ritual (`git-workflow` → `checkpoint` → `wiki-push`), matching the `phd-session-close` procedure | active |
+| `session-close-needed` | Stop | `git status --porcelain` nonempty in the project dir | offer the session-close ritual (commit → `checkpoint` → `wiki-push`) | active |
 
 Entries marked *declared, not yet implemented* are in the registry deliberately: the registry is the complete statement of intent, so the next person extends it rather than inventing a parallel mechanism. Entries marked *superseded* record that a need is already met — `session-anchor` stays listed at `enabled: false` precisely so nobody re-implements what `wiki-context.py` already does.
 
 **2026-08-12:** a plugin sync silently reverted `session-anchor` back to
 `enabled: true`, which would have fired alongside `wiki-context.py`'s own
-digest and duplicated it. Re-disabled — see the plugin-volatility finding in
-`docs/13-the-automation-layer.md`: plugin-side state that isn't committed can
+digest and duplicated it. Re-disabled:
+plugin-side state that isn't committed can
 be reverted out from under you, so re-check registry state like this after
 any sync rather than assuming it holds.
 

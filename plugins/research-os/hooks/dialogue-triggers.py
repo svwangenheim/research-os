@@ -3,8 +3,8 @@
 Fire the research pipeline's Socratic beats at the right moments, instead of
 waiting to be summoned.
 
-The machinery already exists and is good -- /discover's interview style, the
-eight-beat dialogue grammar, /wiki-pull, /learn, /recall. What was missing is
+The machinery already exists and is good -- /discover's interview style and
+/wiki-pull. What was missing is
 that every one of them waits for the user to type a command. `skill-router.md`
 says "start every research session with /wiki-pull"; `_brain/profile.md` says all
 code Claude writes must be explained so the user learns alongside it. Both are
@@ -12,8 +12,7 @@ instructions to a model that may or may not remember. Hooks fire every time.
 
 Two rules, both inherited from the hooks already in this directory:
 
-  1. AMBIENT OFFER, NEVER A BLOCK. engram-session-start.sh says "ambient, never
-     nagging"; stop-push-nudge.py says "an OFFER, never an auto-write". A
+  1. AMBIENT OFFER, NEVER A BLOCK. stop-push-nudge.py says "an OFFER, never an auto-write". A
      trigger opens a dialogue. It never makes a research judgment, never edits,
      and never blocks a tool call.
 
@@ -290,12 +289,8 @@ def has_uncommitted_work(project_dir: Path) -> bool:
 
 
 def handle_stop(payload: dict[str, Any]) -> tuple[str, list[str]] | None:
-    """The audit's top-scored real gap: 'checkpoint every session with work' --
-    evidenced verbatim in a real session (Job Insecurity, mined 2026-08-12):
-    'lets stop here for today. do /research-os:git-workflow &
-    /research-os:checkpoint & /research-os:wiki-push for all of todays
-    findings'. Nothing previously reminded you to run that ritual; this does,
-    once, at Stop, only when the working tree actually says something happened."""
+    """Offer the session-close ritual once, at Stop, only when the working tree
+    actually says something happened."""
     project = project_dir(payload)
     if not has_uncommitted_work(project):
         return None
@@ -303,7 +298,7 @@ def handle_stop(payload: dict[str, Any]) -> tuple[str, list[str]] | None:
         "session-close-needed",
         [
             "Uncommitted work in this project -- want the session-close ritual?",
-            "git-workflow -> checkpoint -> wiki-push (or /automate run phd-session-close).",
+            "Commit -> /checkpoint -> /wiki-push.",
         ],
     )
 

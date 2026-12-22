@@ -19,9 +19,6 @@ Capabilities and dispatch routing are declared once in `rules/permissions.md` â€
 | `data-engineer` | sonnet / high | `/analyze` | Cleaning scripts, publication-quality figures, data documentation. |
 | `domain-referee` | opus / xhigh | `/peer-review` | Blind referee on subject substance â€” contribution, positioning, external validity. Holds its frame under author pushback. |
 | `editor` | opus / xhigh | `/peer-review` | Desk-reviews, then synthesizes the two referee reports into an independent editorial decision. Its added CRITICALs go through the hallucination gate. |
-| `engram-artifact-smith` | sonnet / high | `/learn` | Builds interactive HTML explorables for threshold concepts. |
-| `engram-assessor` | opus / high | `/learn`, `/recall`, `/coach` | Grades learner productions, deliberately blind to the tutoring dialogue. |
-| `engram-curriculum-architect` | opus / high | `/learn` | Decomposes a topic into a first-principles concept DAG. |
 | `explorer` | sonnet / medium | `/discover` | Finds and evaluates datasets; produces a ranked source list with feasibility grades. |
 | `explorer-critic` | sonnet / high | `/discover` | Reviews the data assessment for measurement validity, sample selection, and identification compatibility. |
 | `guide-writer` | sonnet / medium | writing skills | Documentation and guide pages in a pedagogical, tutorial voice. |

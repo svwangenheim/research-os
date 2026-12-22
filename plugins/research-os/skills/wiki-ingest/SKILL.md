@@ -224,6 +224,11 @@ Mandatory quality standard for this workflow:
 2. **Create a source summary** in `$WIKI/20_summaries/`:
    - Use the template at `$VAULT_ROOT/_templates/source_summary_template.md`
    - Filename: `[author-year]-[short-title].md`
+   - Set `capture_scope` from what was **actually saved** in `10_sources/`, not
+     from what was requested: `full-local` (the complete text), `bounded-local`
+     (only part of it, such as an abstract or selected chapters), or `url-only`
+     (nothing but a link or citation). For the last two, say in the summary
+     which parts were not read, and make no claims about them.
    - Populate: title, authors, year, doi, journal, abstract (1-3 plain-text
      sentences — the source's own abstract if published, else a faithful
      synopsis; this is what project dashboards show in the Literature panel,

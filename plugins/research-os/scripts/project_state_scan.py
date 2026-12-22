@@ -15,10 +15,9 @@ seconds of CPU.
 So the scanning is done here, deterministically, using git's own index (fast)
 and a handful of reads at known paths (bounded) -- never a recursive glob. The
 model then narrates this output instead of discovering it. That is also the
-house rule from docs/09: the engine owns the numbers, the model narrates them.
+house rule: the engine owns the numbers, the model narrates them.
 
-Consumed by: morning-brief, nightly-consolidation, pending-sweep, and the week
-dashboard.
+Consumed by: `pending_actions.py` (the `/pending` skill).
 
 Usage:
     python project_state_scan.py --root <vault>
@@ -148,7 +147,7 @@ def infer_role_hint(record: ProjectRecord) -> str:
     """Guess the role from the path. A hint for the audit, not a source of truth.
 
     The authoritative role lives on procedure notes; this only helps the first
-    pass of /workflow-audit group things sensibly before anyone has said so.
+    pass of a workflow audit group things sensibly before anyone has said so.
     """
     lowered = (record.resolved or "").lower()
     if "sven privat" in lowered or "phd" in lowered:

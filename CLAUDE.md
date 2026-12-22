@@ -82,9 +82,6 @@ Bypass the gate only with `SKIP_INTEGRITY_GATE=1` and record the reason in the c
 | run as a named workflow the user invokes | skill | `plugins/research-os/skills/<name>/` |
 | do specialist work under dispatch | agent | `plugins/research-os/agents/` |
 | be known but not obeyed | reference | `plugins/research-os/references/` |
-| be one person's recurring busywork | procedure | `vault/_brain/procedures/` via `/automate` |
-
-Procedures may call skills. Skills never call procedures — one direction only, so the two layers cannot re-merge.
 
 ---
 
@@ -111,11 +108,10 @@ Procedures may call skills. Skills never call procedures — one direction only,
 
 ## Upstreams
 
-This plugin is built on four tracked repos; drift is reviewed roughly bimonthly with `/check-update-upstream-repos`, and the record of what came from where lives in [`docs/PROVENANCE.md`](docs/PROVENANCE.md).
+This plugin is built on three upstream repos; drift is reviewed roughly bimonthly with `/check-update-upstream-repos`, and the record of what came from where lives in [`docs/PROVENANCE.md`](docs/PROVENANCE.md).
 
 | Upstream | What we took |
 |---|---|
 | [clo-author](https://github.com/hugosantanna/clo-author) | The research pipeline: skills, agents, hooks, rules, progressive disclosure. |
 | [ARS](https://github.com/Imbad0202/academic-research-skills) | The integrity layer: citation triangulation, anachronism audit, PRISMA. |
 | [claude-code-my-workflow](https://github.com/pedrohcgs/claude-code-my-workflow) | Harness patterns: hooks over instructions, model/effort routing, forked verification, deterministic self-governance. |
-| [engram](https://github.com/nagisanzenin/engram) | The learning layer, vendored: FSRS engine, curriculum/assessor/artifact agents. |

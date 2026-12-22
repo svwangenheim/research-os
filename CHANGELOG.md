@@ -8,6 +8,43 @@ Version numbers track `plugins/research-os/.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+### Removed (2026-12-22)
+
+- **research-os is now the research workflow and the wiki, nothing else.**
+  Removed the planning and routine skills (`weekly-planning`, `week`,
+  `daily-summary`, `automate`, `workflow-audit`), the learning layer (`learn`,
+  `recall`, `coach`, and the vendored Engram engine and agents), and the
+  general-purpose skills (`content-engine`, `article-writing`,
+  `frontend-slides`, `python-patterns`, `python-testing`, `git-workflow`,
+  `documentation-lookup`, `exa-search`, `data-scraper-agent`,
+  `prompt-optimizer`), with their scripts, hooks, templates, docs, and scheduled
+  routines. The literature, reproducibility, and vault-health routines stay.
+  Existing notes in a vault are not touched.
+
+### Added (2026-12-22)
+
+- **Consistency check before peer review.** `scripts/paper_coherence.py`, ported
+  from clo-author, checks cross-references, citation keys, missing files, and
+  numbers in the text against the tables they cite.
+- **Wiki safeguards.** A contradiction needs a verified quote from both notes.
+  Source summaries record in `capture_scope` how much was actually saved.
+- **Citation and review rules**, following ARS: DOI registration agencies beyond
+  Crossref, exact title and first-author match, the cited version only,
+  retraction notices, abstract checked against the body, literature coverage
+  judged as of the manuscript's date, and no hedging of unsupported claims.
+
+### Fixed (2026-12-22)
+
+- **The restore hook never ran.** `post-compact-restore.py` read `type`, but
+  Claude Code sends `source`. It now restores after compaction and on resume.
+- **The two guards blocked nothing when they broke.** `protect-files.py` and
+  `session-guard.py` now deny on a crash or unreadable input. `/freeze` also
+  compares normalised paths, so it works with Windows separators and is not
+  fooled by `..` or a similarly named folder.
+- **`/submit final` could pass a paper whose integrity gate never ran**, because
+  the empty default counted as passed. It now needs a gate run newer than the
+  last manuscript change.
+
 ### Fixed (2026-08-14)
 
 - **Scheduled-log mojibake.** Every `scripts/scheduled/*.ps1` invoked a native

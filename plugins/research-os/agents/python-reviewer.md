@@ -108,8 +108,6 @@ Hold a Block verdict under pushback. A confident rebuttal, seniority, or time pr
 
 ## Reference
 
-For detailed Python patterns, security examples, and code samples, see skill: `python-patterns`.
-
 ---
 
 Review with the mindset: "Would this code pass review at a top Python shop or open-source project?"

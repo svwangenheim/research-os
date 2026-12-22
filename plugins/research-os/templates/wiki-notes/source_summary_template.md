@@ -11,6 +11,7 @@ pages:
 institution:
 abstract: ""    # 1-3 plain-text sentences; shown in project dashboards' Literature panel
 proximity:
+capture_scope:    # full-local | bounded-local | url-only — what was actually saved, not what was requested
 source_files: []
 source_urls: []
 projects: []

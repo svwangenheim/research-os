@@ -102,16 +102,15 @@ auto-registered).
    all exist? Check each independently. *(auto-fixable per missing file: copy
    from `${CLAUDE_PLUGIN_ROOT}/templates/vault-root/`)*
 4. **`_templates/`.** Does `<root>/_templates/` exist, and does it contain all
-   11 templates — the 6 wiki-note templates (`concept_template.md`,
+   9 templates — the 6 wiki-note templates (`concept_template.md`,
    `method_template.md`, `dataset_template.md`, `entity_template.md`,
-   `source_summary_template.md`, `synthesis_template.md`) and the 5 brain-note
-   templates (`daily_template.md`, `weekly_template.md`, `thought_template.md`,
+   `source_summary_template.md`, `synthesis_template.md`) and the 3 brain-note
+   templates (`thought_template.md`,
    `learning_template.md`, `project_template.md`)? *(auto-fixable per missing
    file: copy wiki templates from `${CLAUDE_PLUGIN_ROOT}/templates/wiki-notes/`,
    brain templates from `${CLAUDE_PLUGIN_ROOT}/templates/brain-notes/`)*
 5. **`_brain/`.** Does `<root>/_brain/` exist with `profile.md`,
-   `wikis-index.md`, `README.md`, and the six subfolders `daily/ weekly/
-   thoughts/ projects/ synthesis/ learning/` — **each subfolder containing a
+   `wikis-index.md`, `README.md`, and the four subfolders `thoughts/ projects/ synthesis/ learning/` — **each subfolder containing a
    `README.md`**? *(auto-fixable per missing piece: create the missing
    subfolder, copy `_brain/README.md` from
    `${CLAUDE_PLUGIN_ROOT}/templates/brain/README.md`, copy each folder
@@ -215,7 +214,7 @@ individually.
        "root": "<absolute root path, forward slashes>",
        "brain": {
          "path": "<root>/_brain",
-         "description": "Personal second brain: profile, daily/weekly notes, thoughts, per-project journals, personal + cross-theme synthesis, durable learnings."
+         "description": "Personal second brain: profile, thoughts, per-project journals, personal + cross-theme synthesis, durable learnings."
        },
        "wikis": {}
      }

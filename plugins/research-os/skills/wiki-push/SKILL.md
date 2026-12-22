@@ -120,7 +120,7 @@ Candidates for `_brain/` (Step 2) do **not** go through the council — the huma
 
 Respect the kill switch: with `RESEARCH_OS_WIKI_AUTOWRITE=0`, `autowrite: false` in `~/.claude/vaults.json`, or `--no-autowrite`, still run the council but **propose every result instead of writing it**.
 
-Stay inside the blast radius defined in `${CLAUDE_PLUGIN_ROOT}/rules/wiki-integration.md`: append or create in `30_concepts/`, `40_methods/`, `50_datasets/`, `60_people_institutions/`; never touch `10_sources/`; never delete or rewrite an existing claim (append a contradiction instead); `90_synthesis/` stays proposal-only.
+Stay inside the blast radius defined in `${CLAUDE_PLUGIN_ROOT}/rules/wiki-integration.md`: append or create in `30_concepts/`, `40_methods/`, `50_datasets/`, `60_people_institutions/`; never touch `10_sources/`; never delete or rewrite an existing claim (append a contradiction instead, with a verbatim quote and path:line from both sides, re-checked on disk); `90_synthesis/` stays proposal-only.
 
 ### Step 4: Write or update cleanly (both layers)
 - write concise, reusable prose; structure clearly; remove redundancy

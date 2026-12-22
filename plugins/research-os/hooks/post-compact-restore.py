@@ -2,12 +2,15 @@
 """
 Post-Compact Context Restoration Hook
 
-Fires after compaction (SessionStart with type="compact") to restore context.
-Reads saved state from the session directory and prints it so Claude knows
-where it left off.
+Restores context after compaction or on resume. Prints the saved state from the
+session directory so Claude knows where it left off.
 
-Hook Event: SessionStart (matcher: "compact")
-Returns: Exit code 0 (output to stdout)
+SessionStart hooks receive the trigger in `source` (startup, resume, clear,
+compact). An earlier version read `type`, which is never sent, so the hook
+silently did nothing.
+
+Hook Event: SessionStart (matcher: "compact|resume")
+Returns: Exit code 0 (plain text on stdout, added to Claude's context)
 """
 
 import json
@@ -15,13 +18,14 @@ import os
 import re
 import sys
 from pathlib import Path
-from datetime import datetime
 
-# Colors for terminal output
-CYAN = "\033[0;36m"
-GREEN = "\033[0;32m"
-YELLOW = "\033[0;33m"
-NC = "\033[0m"  # No color
+RESTORE_SOURCES = frozenset({"compact", "resume"})
+PLANS_TO_CHECK = 3  # newest plans to look through for one that is still open
+
+
+def read_text(path: Path) -> str:
+    """Read as UTF-8 whatever the console codepage; never raise on bad bytes."""
+    return path.read_text(encoding="utf-8", errors="replace")
 
 
 def get_session_dir() -> Path:
@@ -47,7 +51,7 @@ def read_pre_compact_state() -> dict | None:
         return None
 
     try:
-        state = json.loads(state_file.read_text())
+        state = json.loads(read_text(state_file))
         state_file.unlink()  # Clean up after restore
         return state
     except (json.JSONDecodeError, IOError):
@@ -60,32 +64,33 @@ def read_passport_stage(project_dir: str) -> str | None:
     if not passport_file.exists():
         return None
     try:
-        content = passport_file.read_text()
+        content = read_text(passport_file)
         match = re.search(r"current_stage:\s*[\"']?(\w+)[\"']?", content)
         return match.group(1) if match else None
     except IOError:
         return None
 
 
+def is_completed(plan_text: str) -> bool:
+    """A plan is done when its status line says so, not when the word appears in prose."""
+    return re.search(r"^\W*status\W+completed\b", plan_text, re.IGNORECASE | re.MULTILINE) is not None
+
+
 def find_active_plan(project_dir: str) -> dict | None:
-    """Find the most recent plan file and extract its status."""
+    """Find the newest plan that is not completed and extract its status."""
     plans_dir = Path(project_dir) / "00_admin" / "process" / "plans"
     if not plans_dir.exists():
         return None
 
-    # Get most recent plan file
     plan_files = sorted(plans_dir.glob("*.md"), key=lambda f: f.stat().st_mtime, reverse=True)
-    if not plan_files:
+    candidates = ((path, read_text(path)) for path in plan_files[:PLANS_TO_CHECK])
+    open_plan = next(((path, body) for path, body in candidates if not is_completed(body)), None)
+    if open_plan is None:
         return None
 
-    latest_plan = plan_files[0]
-    content = latest_plan.read_text()
-
-    # Extract status from plan content
+    latest_plan, content = open_plan
     status = "unknown"
-    if "COMPLETED" in content.upper():
-        status = "completed"
-    elif "APPROVED" in content.upper():
+    if "APPROVED" in content.upper():
         status = "in_progress"
     elif "DRAFT" in content.upper():
         status = "draft"
@@ -129,15 +134,15 @@ def format_restoration_message(
 ) -> str:
     """Format the context restoration message for Claude."""
     lines = []
-    lines.append(f"\n{CYAN}[Context Restored After Compaction]{NC}")
+    lines.append("\n[Context Restored]")
     lines.append("")
 
     if passport_stage:
-        lines.append(f"{GREEN}passport.yaml pipeline stage:{NC} {passport_stage}")
+        lines.append(f"passport.yaml pipeline stage: {passport_stage}")
         lines.append("")
 
     if pre_compact_state:
-        lines.append(f"{GREEN}Pre-Compaction State:{NC}")
+        lines.append("Pre-Compaction State:")
         if pre_compact_state.get("plan_path"):
             lines.append(f"  Plan: {pre_compact_state['plan_path']}")
         if pre_compact_state.get("current_task"):
@@ -149,7 +154,7 @@ def format_restoration_message(
         lines.append("")
 
     if plan_info:
-        lines.append(f"{GREEN}Active Plan:{NC}")
+        lines.append("Active Plan:")
         lines.append(f"  File: {plan_info['plan_name']}")
         lines.append(f"  Status: {plan_info['status']}")
         if plan_info.get("current_task"):
@@ -157,11 +162,11 @@ def format_restoration_message(
         lines.append("")
 
     if session_log:
-        lines.append(f"{GREEN}Session Log:{NC}")
+        lines.append("Session Log:")
         lines.append(f"  {session_log['log_name']}")
         lines.append("")
 
-    lines.append(f"{YELLOW}Recovery Actions:{NC}")
+    lines.append("Recovery Actions:")
     lines.append("  1. Run /research-os-help — it reads passport.yaml and names the next step")
     lines.append("  2. Check git status/diff for uncommitted changes")
     lines.append("  3. Continue from where you left off")
@@ -172,15 +177,15 @@ def format_restoration_message(
 
 def main() -> int:
     """Main hook entry point."""
-    # Read hook input (not strictly needed but good practice)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
     try:
         hook_input = json.load(sys.stdin)
-    except (json.JSONDecodeError, IOError):
-        hook_input = {}
+    except (json.JSONDecodeError, OSError, ValueError):
+        return 0
 
-    # Only run on compact sessions
-    session_type = hook_input.get("type", "")
-    if session_type != "compact":
+    if not isinstance(hook_input, dict) or hook_input.get("source") not in RESTORE_SOURCES:
         return 0
 
     project_dir = os.environ.get("CLAUDE_PROJECT_DIR", "")

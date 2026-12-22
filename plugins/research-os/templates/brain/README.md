@@ -7,11 +7,9 @@
 | Folder | What it holds | Written by |
 |--------|---------------|------------|
 | projects/ | one note per project — Orientation + Journal | `/checkpoint` |
-| daily/ | one note per day — what changed + comms | `/daily-summary` |
-| weekly/ | one note per week — review + plan + questions | `/weekly-planning` |
 | thoughts/ | fleeting capture; graduate or delete | you |
 | synthesis/ | personal & cross-theme synthesis | `/wiki-push` |
-| learning/ | durable lessons + engram's spaced-repetition state | `/learn`, `/recall`, engram |
+| learning/ | durable lessons | you, `/checkpoint` |
 | `profile.md` | your standing context / "critical facts", loaded each session | `/wiki-setup`, `/wiki-pull` |
 | `wikis-index.md` | index of the registered thematic wikis | `/add-thematic-wiki` |
 | `index.md` | Dataview catalog of this layer | generated |
@@ -26,11 +24,7 @@
 
 ## Scheduled agents
 
-Four routines keep the layer current (all offer/report — never silent high-stakes writes):
-- **09:00 morning brief** — what's pending, next pipeline step, due reviews, today's calendar (read-only).
-- **22:00 nightly consolidation** — commits the day and writes today's daily note; flags push candidates.
-- **Fri 16:30 weekly review + planning** — drafts the weekly note and proposes next week's blocks.
-- **Fri 15:00 weekly health audit** — runs the vault + `_brain` quality check and reports (read-only).
+Optional local routines (a nightly reproducibility check, a weekly literature delta, and a weekly vault-health audit) report findings and never make high-stakes writes silently.
 
 ## Relationship to the wikis
 

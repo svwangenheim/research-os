@@ -102,7 +102,7 @@ Early phases are about getting the direction right. Late phases are about gettin
 ### Scoring and Aggregation
 
 - The gate produces an overall **PASS / FAIL** plus a per-check breakdown.
-- **FAIL is blocking:** the Orchestrator does not dispatch `/peer-review` and does not permit `/submit` while any check fails. Blocking issues are listed in `passport.yaml` `integrity.unresolved`.
+- **FAIL is blocking:** the Orchestrator does not dispatch `/peer-review` and does not permit `/submit` while any check fails. Blocking issues are listed in `passport.yaml` `integrity.unresolved`. A PASS counts only for the version it ran on: `integrity.last_gate` must be set and later than the last manuscript change. `last_gate: null` means the gate never ran, not that it passed.
 - On PASS, the gate contributes to the weighted aggregate as part of the verifier's replication-readiness component (Section 1). A partial pass (e.g. some `% UNVERIFIED` citations that are plausible but unconfirmed) is surfaced to the user as a warning, not an automatic block, but must be acknowledged before `/submit`.
 
 ### Ownership (Separation of Powers preserved)

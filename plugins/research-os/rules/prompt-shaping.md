@@ -2,7 +2,7 @@
 
 **When a request arrives informal, dictated, or ambiguous, shape it before acting on it — silently, every time.**
 
-This used to be something you invoked (`/prompt-optimizer`, now disabled). That ceremony is backwards: you should always be resolving a fuzzy ask into a clear one, not only when someone remembers to ask for it. So it is a habit, not a surface.
+This used to be something you invoked (a prompt-optimizer skill, since removed). That ceremony is backwards: you should always be resolving a fuzzy ask into a clear one, not only when someone remembers to ask for it. So it is a habit, not a surface.
 
 ## The shape
 

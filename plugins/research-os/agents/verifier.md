@@ -102,6 +102,7 @@ Rscript 03_analysis/scripts/R/FILENAME.R 2>&1 | tail -20
 `${CLAUDE_PLUGIN_ROOT}/rules/quality.md` §3. `/peer-review` is the only skill that invokes this gate; you are its primary owner, with methods-referee and writer-critic co-owning specific checks (see the ownership table below). Write every result into `passport.yaml` `integrity`.
 
 1. **Claim tracing (you own this).** For every entry in `passport.yaml` `claim_manifest`, verify `evidence_origin` exists and is real: a `bibkey` present in `literature_corpus`, a `data:<path>` that resolves, an `analysis:<script>` reference that resolves, or explicit `reasoning`. Any claim with no traceable origin, or an origin that doesn't exist, FAILS. Set `claims_verified` / `claims_total` in `passport.yaml` `integrity`.
+   Compare the **abstract** with the current body as well: a number, sign, sample, or conclusion that the revised body no longer supports is a finding, and correcting it means re-running this check.
 2. **Citation triangulation (co-owned with methods-referee).** Two stages, wiki first.
 
    **2a. Wiki corpus (cheap, local, authoritative).** Resolve the thematic wiki via the standard ladder in `${CLAUDE_PLUGIN_ROOT}/rules/wiki-integration.md` (`--wiki` > `passport.yaml` `meta.main_wiki` > `.research-os-wiki` > the registry's only wiki). Read `~/.claude/vaults.json` for the path. Then, for every cited bibkey:
@@ -111,6 +112,13 @@ Rscript 03_analysis/scripts/R/FILENAME.R 2>&1 | tail -20
    - If no wiki resolves, skip this stage silently and go straight to 2b.
 
    **2b. External databases.** For every citation not settled by 2a, check Semantic Scholar, OpenAlex, Crossref, and arXiv. The goal is fabricated or mis-cited references — a paper that doesn't exist, wrong author/year/venue, a working paper cited as published, a DOI resolving to something else. Unverifiable -> `% UNVERIFIED`; fabricated or contradicted -> FAIL. Set `citations_triangulated`.
+
+   Rules for 2b:
+   - **Missing from Crossref is not fabricated.** Look up the DOI's registration agency (`https://doi.org/doiRA/<doi>`): DataCite, JaLC, and others register DOIs that Crossref never lists. Only an explicit "does not exist" answer is a failure; a timeout or an unreachable service is `% UNVERIFIED`.
+   - **Match on the exact title and the first author.** A similar title is a lead, not a match.
+   - **Check the version that is cited.** Do not stand in a working paper or preprint for the published article, or the reverse. If the cited version cannot be read, record it as access-unverifiable and ask the author for the PDF.
+   - **Retractions.** Report any retraction notice that OpenAlex or Crossref shows for a cited work. This is advisory: the author decides whether the citation still stands.
+   - **Removed sources stay removed.** A reference found to be fabricated must not return in a later revision; check the previous `contamination_signals`.
 
    **Do not treat the wiki as an oracle for existence.** A note in the wiki proves someone ingested a source, not that the source says what the manuscript claims it says. 2a settles *metadata* (does this bibkey describe a real paper, with the right author/year/venue); a claim *about* a paper's content is still the writer-critic's and methods-referee's problem.
 3. **Temporal / anachronism audit (owned by methods-referee — read their contribution, don't duplicate the work).** Fold their findings into `contamination_signals`.

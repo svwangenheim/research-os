@@ -10,7 +10,7 @@ save happens while the detail still exists rather than after it is gone.
 The nudges point at `/checkpoint` and `/wiki-push`, which are where durable
 knowledge actually lands in this system: `/checkpoint` persists session state
 to `passport.yaml` and the process log, `/wiki-push` routes findings into the
-vault. (Pedro Sant'Anna's original nudges at `/learn`; that is the right target
+vault. (Pedro Sant'Anna's original nudges at a learning skill; that is the right target
 in a workflow whose durable layer is a skills directory, not ours.)
 
 The percentage is a COARSE PROXY. When the hook receives a `transcript_path` we

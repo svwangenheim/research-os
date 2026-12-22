@@ -36,9 +36,6 @@ been added or renamed since this file was written.
 2. **If found:** read `meta`, `research`, `pipeline` (current_stage + per-stage status/score/gate), `integrity`, and `literature_corpus`. This is the source of truth for "where am I."
 3. **If not found:** the user isn't inside a project folder — that's a normal, common state, not a dead end. research-os isn't limited to tracked, staged research-paper projects: it's useful for whatever the user is actually doing, project or not. Most skills work directly on a target — a file, a topic, a question — rather than requiring `passport.yaml`:
    - **Knowledge layer:** `/wiki-pull`, `/wiki-ingest`, `/wiki-push`, `/wiki-maintain`, `/connect`, `/wiki-setup`, `/add-thematic-wiki`.
-   - **Learning layer:** `/learn`, `/recall`, `/coach`.
-   - **Admin routines:** `/daily-summary`, `/weekly-planning`.
-   - **General-purpose:** `/article-writing`, `/content-engine`, `/frontend-slides`, `/exa-search`, `/prompt-optimizer`, `/python-patterns`, `/python-testing`, `/documentation-lookup`, `/git-workflow`, `/data-scraper-agent`.
    - **Pipeline skills too, when invoked on a specific target:** most route by explicit input (a file path, a topic, a flag) rather than by pipeline stage, so a project isn't a precondition for using them one-off — e.g. `/peer-review --code path/to/script.py` or `/discover lit "some topic"`, but this pattern isn't limited to those two; check the skill's own argument-hint for what it accepts directly.
 
    Ask what they're actually trying to do and route straight to the matching skill — don't default to pointing at `/create-project` just because no project was found. Offer `/create-project` as the option to formalize the work into a fully tracked paper (discover → strategize → analyze → write → review → revise → submit) once that's what the user actually wants, not a gate they have to pass through first. If their intent isn't clear from the question, ask a short clarifying question before routing rather than dumping the whole catalog unprompted.
@@ -102,10 +99,8 @@ Three things can stop a stage regardless of its score. Name whichever applies in
 - **After a work block:** `/wiki-push` (objective knowledge down to a wiki, personal/cross-theme up into `_brain/synthesis/`) and `/checkpoint` (Orientation + journal → `_brain/projects/<slug>.md`). Claude also writes council-approved durable knowledge into the wiki on its own — `/wiki-maintain --review-auto` shows what it wrote, and `RESEARCH_OS_WIKI_AUTOWRITE=0` turns it off.
 - **Spot latent cross-theme links:** `/connect [themeA] [themeB]` — read-only bridge-finder.
 - **Overview anytime:** `/dashboard` (living `project_dashboard.html`).
-- **Confused by a method/code Claude introduced:** `/learn`; clear due reviews with `/recall`; check retention/strategy with `/coach`.
-- **End of day / week:** `/daily-summary` · `/weekly-planning`. (Also available as scheduled agents — see the catalog.)
 - **First time / new machine:** `/wiki-setup` (bootstrap or repair the whole knowledge layer); `/add-thematic-wiki` to register a new thematic wiki.
-- **~Bimonthly:** `/check-update-upstream-repos` (diffs clo-author / ARS / engram / obsidian-second-brain against upstream).
+- **~Bimonthly:** `/check-update-upstream-repos` (diffs clo-author / ARS / obsidian-second-brain against upstream).
 
 ### Step 3 — Present + optionally advance
 
@@ -114,7 +109,7 @@ Three things can stop a stage regardless of its score. Name whichever applies in
 2. **Next step(s) (required):** every node in the READY-required list — name all of them
    together when there's more than one, and say they can run in parallel rather than presenting
    a single artificial "next" step.
-3. **Optional next steps:** the READY-optional list (`wiki-pull`, `wiki-push`, `/learn`,
+3. **Optional next steps:** the READY-optional list (`wiki-pull`, `wiki-push`,
    `/dashboard`, `/connect`).
 4. **Flags:** anything AWAITING REVIEW, anything STALE, and `integrity.unresolved`.
 
@@ -180,31 +175,13 @@ also enumerate live from `${CLAUDE_PLUGIN_ROOT}/skills/*/SKILL.md` +
 - `/connect` — read-only cross-theme bridge-finder (structural analogy / transfer / collision).
 
 **Routines:**
-- `/daily-summary` — end-of-day: commit per project, log to `_brain/daily/`.
-- `/weekly-planning` — end-of-week: check off last week, set this week's goals + calendar + "questions for next week".
-- `/week` — refresh the living week dashboard: pull the calendar, reconcile drift, regenerate `_brain/week.html`.
 - `/pending` — surface uncommitted/unpushed work across projects, gated by `automation-consent.yaml`.
 
-**Personal automation (your own recurring tasks — never ships as a general skill):**
-- `/workflow-audit` — one-time (then occasional `--refresh`): evidence-harvested, Socratically-corrected inventory of your recurring work, scored by how automatable it is → `_brain/workflow-audit.md`.
-- `/automate` — author (`new <name>`) and run (`run <name>`) the executable procedures the audit surfaces, in `_brain/procedures/`. Runnable the moment a procedure validates — no promotion gate. `schedule <name>` registers a Windows scheduled task from the procedure's own `schedule:` frontmatter; `map` regenerates `_brain/automation-map.html`. See `docs/13-the-automation-layer.md` for the full model (procedures may call skills; skills never call procedures).
-
-**Learning (vendored engram):**
-- `/learn` — first-principles curriculum + Socratic tutoring + verified recall (FSRS-scheduled); context-sourced intake.
-- `/recall` — clear due spaced-repetition reviews (engram's review loop).
-- `/coach` — learning telemetry, strategy, calibration, dashboard.
-
 **Maintenance:**
-- `/check-update-upstream-repos` — diff tracked upstreams (clo-author, ARS, engram, obsidian-second-brain) against live HEAD.
+- `/check-update-upstream-repos` — diff tracked upstreams (clo-author, ARS, obsidian-second-brain) against live HEAD.
 
-**General-purpose:**
-- `/article-writing` · `/content-engine` · `/frontend-slides` — long-form, social, and slide content.
-- `/git-workflow` · `/python-patterns` · `/python-testing` · `/documentation-lookup` — engineering helpers.
-- `/exa-search` · `/prompt-optimizer` · `/data-scraper-agent` — search, prompt-tuning, scraping.
-
-### Scheduled agents (opt-in, set up via `/schedule`)
-Specs live in `${CLAUDE_PLUGIN_ROOT}/references/scheduled-agents.md`:
-- **09:00 morning brief** (read-only) · **22:00 nightly consolidation** (commit + daily note, flags push candidates) · **Fri 16:30 weekly review + planning** (draft) · **Fri 15:00 weekly vault-health audit** (read-only).
+### Scheduled routines (optional, local)
+Specs live in `${CLAUDE_PLUGIN_ROOT}/references/scheduled-agents.md`: nightly reproducibility check · weekly literature delta · weekly vault-health audit.
 
 ### Agents — dispatched by the skills (not called directly)
 Most run automatically inside a skill; each worker is paired with a critic (separation of powers).
@@ -216,7 +193,6 @@ Most run automatically inside a skill; each worker is paired with a critic (sepa
 - **Infrastructure:** `orchestrator` (phase transitions, dispatch, gates).
 - **Knowledge:** `wiki-librarian` (two-layer retrieval + wiki maintenance).
 - **Code/docs:** `code-reviewer`, `python-reviewer`, `guide-writer`.
-- **Learning (engram):** `engram-curriculum-architect`, `engram-assessor` (blind grader), `engram-artifact-smith`.
 
 ---
 
@@ -273,10 +249,8 @@ check) → **revise** → **submit**. At each step Claude does the work and a se
 - "I found a paper I want to keep" → `/wiki-ingest <the pdf>`
 - "I'm starting work — what do I already know about this?" → `/wiki-pull`
 - "I did some work, save it" → `/checkpoint` (and `/wiki-push` for reusable facts)
-- "I don't understand this thing Claude just did" → `/learn`
 - "What should I do next?" → `/research-os-help` (this)
 - "Show me the big picture of my project" → `/dashboard`
-- "Wrap up my day / plan my week" → `/daily-summary` / `/weekly-planning`
 
 **The golden rule.** Nothing important is written automatically without asking
 you first, and Claude never edits your `_brain/` notebook behind your back.
@@ -290,9 +264,7 @@ End by asking if they want to try one of these now.
 research-os layers:
 - **Projects** — `/create-project` scaffolds a numbered project; the pipeline turns it into a paper.
 - **Knowledge** — two layers in one Obsidian root: Claude-only **thematic wikis** (`/wiki-ingest`, `/wiki-maintain`, `/connect`) and your personal **`_brain/`** second brain (`/wiki-setup`, `/add-thematic-wiki`, `/wiki-pull`, `/wiki-push`). Objective facts go down to a wiki; personal/cross-theme thinking goes up into `_brain/`. Humans read the wikis but don't hand-edit them.
-- **Routines** — `/daily-summary`, `/weekly-planning`, plus opt-in scheduled agents.
-- **Learning** — `/learn`, `/recall`, `/coach`: **engram**'s spaced-repetition engine (FSRS-4.5, blind assessor), **vendored** directly into this plugin (not a separate install); its state lives in `_brain/learning/`.
-- **Maintenance** — `/check-update-upstream-repos` tracks clo-author, ARS, the vendored engram commit, and obsidian-second-brain (watched for ideas).
+- **Maintenance** — `/check-update-upstream-repos` tracks clo-author, ARS, and obsidian-second-brain (watched for ideas).
 - **Complementary (separate plugin, called into, not vendored):** `dz-core` — branded charts (`dz-core:create-chart`), branded PDF (`dz-core:create-paper`), Instagram tiles, onboarding.
 
 ---

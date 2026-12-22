@@ -18,7 +18,8 @@ artifacts (a state ledger, a settings file, a scored report) that should be
 updated by the skill that owns them, not edited ad hoc mid-session.
 
 Hook Event: PreToolUse (matcher: Edit|Write|MultiEdit)
-Fail-open: any error exits 0 with no decision, i.e. allow.
+Fail-closed: on a malformed payload or a crash it denies, because a guard that
+goes quiet when it breaks looks exactly like a guard that found nothing.
 """
 
 from __future__ import annotations
@@ -59,7 +60,10 @@ def deny(reason: str) -> None:
 def main() -> int:
     try:
         hook_input = json.load(sys.stdin)
-    except (json.JSONDecodeError, ValueError, OSError):
+    except (ValueError, OSError):
+        hook_input = None
+    if not isinstance(hook_input, dict):
+        deny("protect-files.py could not read the hook payload, so it blocked the edit.")
         return 0
 
     if hook_input.get("tool_name") not in FILE_TOOLS:
@@ -86,5 +90,6 @@ def main() -> int:
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except Exception:
-        sys.exit(0)  # fail open
+    except Exception as exc:  # noqa: BLE001 - a broken guard must block, not vanish
+        deny(f"protect-files.py crashed ({type(exc).__name__}: {exc}), so it blocked the edit.")
+        sys.exit(0)
