@@ -32,9 +32,39 @@ Version numbers track `plugins/research-os/.claude-plugin/plugin.json`.
   Crossref, exact title and first-author match, the cited version only,
   retraction notices, abstract checked against the body, literature coverage
   judged as of the manuscript's date, and no hedging of unsupported claims.
+- **`claude-code-my-workflow` is a tracked upstream**, pinned at v2.9.2. The
+  entries below marked (CCMW) follow it.
+- **Every place a number is shown can be checked.** A claim in `passport.yaml`
+  can list `appears_in`; the integrity gate, `/peer-review --replicate`, and the
+  nightly check compare them all, and `claim-reconcile.py` names the claims when
+  one of those files is edited (CCMW).
+- **Restricted data and the model.** `rules/confidential-data.md` now covers what
+  Claude reads and the copies Claude Code keeps. `scripts/data_inventory.py`
+  describes data files without printing a value (CCMW).
+- **Smaller checks** (CCMW): `/checkpoint` lists jobs still running,
+  `/coauthor-brief` labels each status measured or inferred, `/diagnose` checks
+  the intended behaviour first, simulations state their assumptions and seed per
+  replication, and the replication package documents data a model produced.
+- **Hook tests.** `tests/test_hooks.py` runs every hook, locally and in CI.
 
 ### Fixed (2026-12-22)
 
+- **Verifiers could see the draft they were meant to check blind.** The docs asked
+  for `context: fork`, but a conversation fork inherits the conversation. They
+  now start a named subagent in a fresh context (CCMW).
+- **The git guard ignored PowerShell**, missed variants such as
+  `git add -v -A` and `git checkout HEAD -- .`, and blocked commit messages that
+  only mentioned a command. It now reads both shells, and also refuses a merge,
+  pull, or rebase over uncommitted changes (CCMW).
+- **Umlauts in paths were garbled on Windows**, because the hooks read their input
+  in the ANSI code page. The pre-compact hook could crash on a curly quote (CCMW).
+- **A deleted hook script blocked every matching call** in open sessions. A
+  missing script is now skipped (CCMW).
+- **Compaction notes were unreliable.** The pre-compact hook skipped a plan that
+  merely mentioned "COMPLETED" and read generated log lines as decisions (CCMW).
+- **Context warnings appeared once per project, ever.** They now reset each
+  session, and use the exact figure when the status line provides it.
+- **Skills now also allow the `Agent` tool**, the current name of `Task`.
 - **The restore hook never ran.** `post-compact-restore.py` read `type`, but
   Claude Code sends `source`. It now restores after compaction and on resume.
 - **The two guards blocked nothing when they broke.** `protect-files.py` and

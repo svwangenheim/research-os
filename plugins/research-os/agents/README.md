@@ -12,7 +12,7 @@ Capabilities and dispatch routing are declared once in `rules/permissions.md` â€
 
 | Agent | Model / effort | Dispatched by | What it does |
 |---|---|---|---|
-| `claim-verifier` | opus / xhigh | post-flight verification, `/peer-review` | Fresh-context fact-checker, forked so it never sees the draft. Answers verification questions about citations, numbers, dataset fields, and negative-literature claims from source material alone. |
+| `claim-verifier` | opus / xhigh | post-flight verification, `/peer-review` | Fact-checker that starts in a fresh context, so it never sees the draft. Answers verification questions about citations, numbers, dataset fields, and negative-literature claims from source material alone. |
 | `code-reviewer` | sonnet / high | after code changes | Senior-engineer review pass over a diff. |
 | `coder` | sonnet / high | `/analyze` | Implements the empirical strategy in R, Python, or Julia. |
 | `coder-critic` | opus / high | `/analyze` | Reviews analysis and cleaning scripts across 16 check categories â€” strategic alignment, numerical discipline, reproducibility. |

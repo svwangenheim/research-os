@@ -1,6 +1,6 @@
 name: gates
 
-# The same two deterministic checkers the pre-commit hook runs. The hook can be
+# The same two deterministic checkers the pre-commit hook runs, plus the hook tests. The hook can be
 # bypassed with SKIP_INTEGRITY_GATE=1; CI cannot, so this is where a bypassed
 # commit surfaces. Stdlib-only, so there is nothing to install.
 
@@ -26,3 +26,6 @@ jobs:
 
       - name: check_surface_sync.py
         run: python plugins/research-os/scripts/check_surface_sync.py --verbose
+
+      - name: test_hooks.py
+        run: python tests/test_hooks.py

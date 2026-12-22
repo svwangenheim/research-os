@@ -42,6 +42,11 @@ State lives in `passport.yaml` (schema:
 - **Never invent state.** Everything in the brief traces to git, `passport.yaml`,
   a file in `00_admin/process/`, or a lockfile. If something is unknown, the
   brief says "unknown" and puts it in Open questions.
+- **Label every status `measured` or `inferred`.** *Measured* means a command was
+  run for this brief, and the brief names it. *Inferred* means it was read from
+  code, a diff, the passport, or an earlier run. This skill does not rerun the
+  analysis, so most results are inferred. Write "Table 2 reproduces (inferred:
+  passport, last gate 2026-07-30)", not "Table 2 reproduces".
 - **Facts, not reassurance.** A brief that reads as though everything is fine is
   useless to whoever inherits the problem.
 
@@ -186,7 +191,7 @@ Written for someone who has not read the draft.
 
 ## Where it stands
 Stage-by-stage: what is done, what is in progress, what has not started.
-Gates met and gates not met, with the numbers.
+Gates met and gates not met, with the numbers. Each status measured or inferred.
 
 ## What changed in this window
 ### Manuscript

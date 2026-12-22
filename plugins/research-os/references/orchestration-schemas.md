@@ -73,7 +73,7 @@ The gate:
 
 1. After the judge produces its verdict, diff its CRITICAL / desk-reject reasons against the union of the referees' `findings`.
 2. Any CRITICAL not traceable to a referee finding is a **candidate hallucination**.
-3. Re-verify each candidate in a fresh fork — `claim-verifier` via `Task` with `context: fork`, given the claim and the artifact location it cites (`rules/post-flight-verification.md`).
+3. Re-verify each candidate in a fresh context — the `claim-verifier` subagent through the `Agent` tool, never a conversation fork, given the claim and the artifact location it cites (`rules/post-flight-verification.md`).
    - Grounded in a quote or location → keep it, annotate `[JUDGE-ADDED, verified]`.
    - Cannot be grounded → drop to a flagged note, tag `[JUDGE-HALLUCINATED]`, and **recompute the verdict** under §3 without it.
 4. A judge may always *downgrade* or *de-duplicate* freely. It may only *introduce* a blocking finding that survives this gate.
@@ -90,7 +90,7 @@ It is cheap — it runs on the 0–2 findings a judge actually introduces — an
 
 ## 6. `RUN_CONFIG` — collect interactivity before launch
 
-A forked subagent cannot stop to ask a question. So every interactive choice a fan-out needs is gathered **before** the fleet spawns, echoed back, and only then launched. The Pre-Strategy / Pre-Code / Pre-Theory Reports already do most of this; `RUN_CONFIG` is the same idea for `/peer-review`.
+A subagent cannot stop to ask a question. So every interactive choice a fan-out needs is gathered **before** the fleet spawns, echoed back, and only then launched. The Pre-Strategy / Pre-Code / Pre-Theory Reports already do most of this; `RUN_CONFIG` is the same idea for `/peer-review`.
 
 ```yaml
 run_config:
@@ -98,7 +98,7 @@ run_config:
   mode: peer                     # peer | stress | methods | theory | replicate | all
   journal: "Journal of Public Economics"
   dispositions: [SKEPTIC, MEASUREMENT]
-  fresh_context: true            # re-audit rounds run in a fresh fork
+  fresh_context: true            # re-audit rounds start a new subagent
   max_rounds: 3                  # fallback cap, not the primary stop
 ```
 
@@ -108,4 +108,4 @@ An unresolved required field (an unknown journal, an unreadable artifact) halts 
 
 - `${CLAUDE_PLUGIN_ROOT}/rules/agents.md` — pairing, separation of powers, three-strikes escalation.
 - `${CLAUDE_PLUGIN_ROOT}/rules/quality.md` — weighted aggregation, severity gradient, the integrity gate.
-- `${CLAUDE_PLUGIN_ROOT}/rules/post-flight-verification.md` — the forked-verifier mechanism §4 reuses.
+- `${CLAUDE_PLUGIN_ROOT}/rules/post-flight-verification.md` — the fresh-context verification §4 reuses.

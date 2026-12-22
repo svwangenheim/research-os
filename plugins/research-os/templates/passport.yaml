@@ -39,6 +39,13 @@ claim_manifest: []
   #   evidence_origin: "callaway2021"   # bibkey | data:<path> | analysis:<script> | reasoning
   #   intent: "support"                 # support | motivate | contrast
   #   verified: false
+  #   appears_in:                       # optional: every place the number is shown
+  #     - path: "04_paper/academic_paper/tables/main.tex"
+  #       locator: "col 3, row 1"
+  #       display_precision: 3          # decimals shown there
+  #     - path: "04_paper/academic_paper/sections/abstract.tex"
+  #       locator: "sentence 4"
+  #       display_precision: 1
 
 # Three-layer citation anchor (quote + page + section) — populated during writing/integrity.
 provenance: []

@@ -41,6 +41,7 @@ The verifier runs in two modes. Standard mode (checks 1-4) runs between phase tr
 - Access instructions for restricted data
 - No hardcoded paths
 - Data availability statement present
+- Any data a model produced is documented: model ID and date, prompts, parameters, raw output, who checked a sample
 
 ### 8. Execution Verification
 - Run master script end-to-end

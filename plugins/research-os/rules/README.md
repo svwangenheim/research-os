@@ -23,7 +23,7 @@ Governance rules. Agents and skills read these; several are the single source of
 | `model-routing.md` | on reference | The model and effort roster, the routing rules, and the anti-patterns — never demote a gate-keeper, never let a critic sit below its worker. |
 | `output-discipline.md` | on reference | Update over create. A new file only for a genuinely new question or literature. |
 | `permissions.md` | on reference | The agent capability matrix — tools, dependencies, routing, quality weights. Read by the orchestrator to decide dispatch. |
-| `post-flight-verification.md` | on reference | Verifying checkable claims at the point of generation through a forked verifier that never saw the draft. PASS ships, PARTIAL ships flagged, FAIL regenerates. |
+| `post-flight-verification.md` | on reference | Verifying checkable claims at the point of generation through a fresh-context verifier that never saw the draft. PASS ships, PARTIAL ships flagged, FAIL regenerates. |
 | `prompt-shaping.md` | on reference | Shaping an informal or ambiguous request before acting on it — a silent standing habit, not an invoked step. |
 | `quality.md` | on reference | Scoring, gate thresholds, severity, and the blocking integrity gate. |
 | `revision.md` | on reference | The R&R cycle — classifying referee comments and routing them to the right agent. |

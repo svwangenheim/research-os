@@ -4,7 +4,7 @@ Session Guard Hook -- PreToolUse
 
 Enforces session-scoped guards:
 - freeze: blocks Edit/Write outside allowed directories
-- careful: blocks destructive Bash commands
+- careful: blocks destructive Bash and PowerShell commands
 
 Reads guard configuration from .claude/state/session-guards.json (project-local
 runtime state, not shipped by the plugin).
@@ -100,6 +100,7 @@ def check_freeze(tool_name: str, tool_input: dict, guards: dict) -> tuple:
 
 DESTRUCTIVE_PATTERNS = [
     (r"\brm\s+-(r|f|rf|fr)", "rm with recursive/force flags"),
+    (r"\b(Remove-Item|ri|rd|rmdir|del|erase)\b[^;|\n]*\s-(r|fo)", "Remove-Item -Recurse/-Force"),
     (r"\bgit\s+reset\s+--hard\b", "git reset --hard"),
     (r"\bgit\s+push\s+--force\b", "git push --force"),
     (r"\bgit\s+push\s+-f\b", "git push -f"),
@@ -113,12 +114,12 @@ DESTRUCTIVE_PATTERNS = [
 
 
 def check_careful(tool_name: str, tool_input: dict, guards: dict) -> tuple:
-    """Check if the bash command is allowed by careful guard."""
+    """Check if the shell command is allowed by careful guard."""
     careful = guards.get("careful", {})
     if not careful.get("active", False):
         return True, ""
 
-    if tool_name != "Bash":
+    if tool_name not in ("Bash", "PowerShell"):
         return True, ""
 
     command = tool_input.get("command", "")
@@ -149,7 +150,7 @@ def deny(reason: str) -> None:
 def main() -> int:
     """Main hook entry point."""
     try:
-        hook_input = json.load(sys.stdin)
+        hook_input = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))
     except (ValueError, OSError):
         hook_input = None
     is_readable = isinstance(hook_input, dict)

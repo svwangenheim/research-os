@@ -64,6 +64,7 @@ class Finding(NamedTuple):
 # --- Shared parsing ---------------------------------------------------------
 
 TOOL_NAMES: tuple[str, ...] = (
+    "Agent",
     "Task",
     "Bash",
     "Write",

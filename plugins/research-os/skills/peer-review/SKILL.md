@@ -2,7 +2,7 @@
 name: peer-review
 description: Review phase — routes the paper or code to the right critics and owns the blocking ARS integrity gate (claim tracing, citation triangulation, anachronism audit). All paper types. Use on "review this", "referee my paper", "run the integrity gate", or before submitting.
 argument-hint: "[file path or --flag] Options: --peer [journal], --peer --r2/--r3 [journal], --stress [journal], --methods, --theory [target], --proofread, --code [file], --replicate [lang], --all"
-allowed-tools: Read,Grep,Glob,Write,Edit,Bash,WebSearch,Task
+allowed-tools: Read,Grep,Glob,Write,Edit,Bash,WebSearch,Agent,Task
 ---
 
 # Peer Review
@@ -148,7 +148,7 @@ The editor reduces two referee reports into one verdict. It must not **introduce
 
 1. Diff the editor's FATAL / desk-reject reasons against the union of both referees' findings.
 2. Any FATAL not traceable to a referee finding is a **candidate hallucination**.
-3. Re-verify each candidate in a fresh fork: `Task` with `subagent_type=claim-verifier` and `context: fork`, given the claim and the artifact location it cites. Do not pass the referee reports or the decision letter — the verifier checks the claim against the paper, not against the reasoning that produced it.
+3. Re-verify each candidate in a fresh context: the `Agent` tool with `subagent_type=claim-verifier`, never a conversation fork, given the claim and the artifact location it cites. Do not pass the referee reports or the decision letter — the verifier checks the claim against the paper, not against the reasoning that produced it.
    - Grounded in a quote or a location → keep it, annotate `[JUDGE-ADDED, verified]`.
    - Cannot be grounded → drop it to a flagged note, tag `[JUDGE-HALLUCINATED]`, and **recompute the decision** without it.
 4. The editor may always *downgrade*, *de-duplicate*, or *take a side* between referees. It may only *introduce* a blocking reason that survives this gate.
@@ -228,8 +228,9 @@ Dispatch **writer-critic** standalone — categories 4, 5, 6, 8 only (writing qu
 2. Dispatch **Coder** in replication mode — re-implement in target language
 3. **coder-critic** reviews both implementations
 4. Compare numerical outputs per `${CLAUDE_PLUGIN_ROOT}/skills/analyze/config/replication-tolerances.json` / `00_admin/domain-profile.md`
-5. Assign a **disposition** to each compared value (below), not a bare pass/fail
-6. Save replicated script and comparison report to `04_paper/reviews/[FILENAME]_replication_check.md`, and write the disposition back to the matching `passport.yaml` `claim_manifest` entry
+5. For each claim with `appears_in`, compare every listed place with the computed value and with each other, at the coarser `display_precision`. A place where the number is missing or differs is a FAIL that names that place
+6. Assign a **disposition** to each compared value (below), not a bare pass/fail
+7. Save replicated script and comparison report to `04_paper/reviews/[FILENAME]_replication_check.md`, and write the disposition back to the matching `passport.yaml` `claim_manifest` entry
 
 #### Dispositions
 

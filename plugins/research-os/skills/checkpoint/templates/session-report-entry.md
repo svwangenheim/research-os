@@ -11,6 +11,7 @@ sessions:
   - date: "YYYY-MM-DD"
     summary: "<what was done — concrete, one or two lines>"
     next: "<planned next step>"
+    in_flight: "<job still running, where it lands, how to check it>"  # omit when nothing is running
 ```
 
 If the pipeline advanced, also update `pipeline.current_stage` and the relevant `pipeline.stages.<stage>` (`status`, `score`).
@@ -37,4 +38,5 @@ Only when the one-line `sessions:` entry is insufficient:
 **Status:**
 - Done: [what's complete]
 - Pending: [what remains]
+- In flight: [jobs still running, where they land, how to check them, or "none"]
 ```

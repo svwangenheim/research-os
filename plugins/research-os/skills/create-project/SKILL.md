@@ -2,7 +2,7 @@
 name: create-project
 description: Scaffold a new research-os paper project - folder tree, passport.yaml, CLAUDE.md, wiki-links.md, dashboard seed, and a main thematic wiki. Use when starting a new project.
 argument-hint: "[topic, or path to create the project in]"
-allowed-tools: Read,Glob,Grep,Write,Edit,Bash,AskUserQuestion,Task
+allowed-tools: Read,Glob,Grep,Write,Edit,Bash,AskUserQuestion,Agent,Task
 ---
 
 # Create Project

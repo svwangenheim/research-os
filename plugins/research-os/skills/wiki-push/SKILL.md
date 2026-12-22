@@ -2,7 +2,7 @@
 name: wiki-push
 description: Write durable knowledge from this session back - personal synthesis UP into _brain/, objective concept, method, and dataset knowledge DOWN into the thematic wiki. Use after work blocks.
 argument-hint: "[--wiki <theme>] [--no-autowrite] [optional: specific notes or topic to push]"
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Task
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Agent, Task
 ---
 
 # Wiki Push
@@ -105,7 +105,7 @@ method, or dataset per wiki.
 
 Before anything lands in `<WIKI>`, put each candidate through the five-critic council. This is what makes writing without asking safe, so it is not optional and nothing bypasses it.
 
-Spawn **five `Task` invocations in parallel**, one per critic, each with `subagent_type=wiki-promotion-council` and `context: fork`. Name the critic's role in the prompt (**Layer-routing**, **Canonicity**, **Staleness**, **Evidence**, **Format**) and hand it the candidate plus the wiki path. They must not see each other's verdicts — the isolation is the point.
+Spawn **five `Agent` calls in parallel**, one per critic, each with `subagent_type=wiki-promotion-council`. Never use a conversation fork: it inherits this session, including your own reasons for writing the note. Name the critic's role in the prompt (**Layer-routing**, **Canonicity**, **Staleness**, **Evidence**, **Format**) and hand it the candidate plus the wiki path. They must not see each other's verdicts — the isolation is the point.
 
 Then act on the tally:
 

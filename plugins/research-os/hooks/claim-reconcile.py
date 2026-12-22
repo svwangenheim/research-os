@@ -12,12 +12,18 @@ This hook closes that window. The moment an analysis script or an output
 artifact changes, it reports how many claims depend on it and are therefore
 potentially STALE, and points at `/peer-review --replicate`.
 
+It does the same from the other side. A claim can list where it is shown in
+`appears_in` (a table, a section, a slide). When one of those files is edited,
+the hook names the claims shown there, so a number changed in one place is
+checked in the others. (Idea from claude-code-my-workflow, Pedro H. C. Sant'Anna.)
+
 It is a notifier, not a writer: it never edits `passport.yaml`. Recording a
 status is the verifier's job, and the passport is a single-writer artifact
 (see hooks/protect-files.py). Telling you early costs nothing and cannot be
 wrong in a damaging way; silently rewriting state from a hook can.
 
-Matching is on the project-relative path, not the basename - otherwise
+Matching is on the project-relative path, ignoring case. A bare file name in the
+passport matches by name; a path never matches by substring - otherwise
 `scripts/R/clean.R` and `scripts/py/clean.py` reconcile each other, and
 `clean.R` spuriously matches `data_clean.R`.
 
@@ -35,6 +41,7 @@ import re
 import sys
 import time
 from pathlib import Path
+from typing import NamedTuple
 
 # Analysis inputs and outputs. A claim can go stale because the code changed or
 # because the output it reads changed.
@@ -45,12 +52,20 @@ WATCHED = re.compile(
 )
 
 THROTTLE_SECONDS = 300
+MAX_CLAIMS_SHOWN = 6
 
-# A claim_manifest entry spans several lines; we only need `id` and
-# `evidence_origin`. A line-based scan avoids a PyYAML dependency, which the
-# other stdlib-only scripts in this plugin also deliberately avoid.
+# A line-based scan avoids a PyYAML dependency, which the other stdlib-only
+# scripts in this plugin also deliberately avoid.
 ID_RE = re.compile(r"^\s*-\s+id:\s*[\"']?([^\"'\s]+)")
-ORIGIN_RE = re.compile(r"^\s*evidence_origin:\s*[\"']?([^\"'\n]+?)[\"']?\s*$")
+ORIGIN_RE = re.compile(r"^\s*evidence_origin:\s*[\"']?([^\"'\n]+?)[\"']?\s*(?:#.*)?$")
+# `path:` is used only by `appears_in` entries.
+DISPLAY_RE = re.compile(r"^\s*(?:-\s+)?path:\s*[\"']?([^\"'\n#]+?)[\"']?\s*(?:#.*)?$")
+TOP_LEVEL_RE = re.compile(r"^(\w+):")
+
+
+class ClaimHits(NamedTuple):
+    by_origin: list[str]
+    by_display: list[str]
 
 
 def state_dir() -> Path:
@@ -83,35 +98,83 @@ def relative_to_project(file_path: str, project_dir: str) -> str:
         return Path(file_path).name
 
 
-def dependent_claims(passport: Path, changed: str) -> list[str]:
-    """Claim ids whose evidence_origin references the changed path."""
+def refers_to(reference: str, changed: str) -> bool:
+    """Whether a passport reference names the changed file.
+
+    `analysis:03_analysis/scripts/R/03_analyze.R:142` names that file, a folder
+    names everything in it, and a shorter form matches on whole path parts.
+    """
+    target = "/" + changed.casefold()
+    # The whole reference first: a path may contain spaces.
+    for token in (reference, *re.split(r"[\s,;]+|->|\u2192", reference)):
+        name = re.sub(r"^(analysis|data):", "", token.replace("\\", "/"))
+        name = re.sub(r"(#.*|:L?\d+(-\d+)?)$", "", name).casefold()
+        name = re.sub(r"^(\./)+", "", name)
+        if not name:
+            continue
+        if target.endswith("/" + name) or ("/" in name and target.startswith(f"/{name.rstrip('/')}/")):
+            return True
+    return False
+
+
+def dependent_claims(passport: Path, changed: str) -> ClaimHits:
+    """Claims computed from the changed file, and claims shown in it."""
     try:
         text = passport.read_text(encoding="utf-8", errors="replace")
     except OSError:
-        return []
+        return ClaimHits([], [])
 
-    basename = Path(changed).name
-    hits: list[str] = []
-    current_id: str | None = None
-
+    by_origin: list[str] = []
+    by_display: list[str] = []
+    section = ""
+    claim_id = ""
     for line in text.splitlines():
-        stripped = line.lstrip()
-        if stripped.startswith("#"):
+        if line.lstrip().startswith("#"):
             continue  # the template's commented-out example is not a real claim
-        match = ID_RE.match(line)
-        if match:
-            current_id = match.group(1)
+        top = TOP_LEVEL_RE.match(line)
+        if top:
+            section, claim_id = top.group(1), ""
+        if section != "claim_manifest":
             continue
-        match = ORIGIN_RE.match(line)
-        if match and current_id:
-            origin = match.group(1).strip()
-            # `analysis:03_analysis/scripts/R/03_analyze.R` or `data:02_data/...`.
-            # Accept the full relative path, or the basename when the passport
-            # recorded a shorter form.
-            if changed in origin or (basename and basename in origin):
-                hits.append(current_id)
-            current_id = None
-    return hits
+        found_id = ID_RE.match(line)
+        if found_id:
+            claim_id = found_id.group(1)
+            continue
+        for pattern, hits in ((ORIGIN_RE, by_origin), (DISPLAY_RE, by_display)):
+            match = pattern.match(line)
+            if match and claim_id and claim_id not in hits and refers_to(match.group(1), changed):
+                hits.append(claim_id)
+    return ClaimHits(by_origin, by_display)
+
+
+def listed(claims: list[str]) -> str:
+    return ", ".join(claims[:MAX_CLAIMS_SHOWN]) + ("..." if len(claims) > MAX_CLAIMS_SHOWN else "")
+
+
+def stale_message(changed: str, claims: list[str]) -> tuple[str, str]:
+    shown = listed(claims)
+    return (
+        f"{changed} changed - {len(claims)} claim(s) may be STALE [{shown}]. "
+        f"Re-verify with /peer-review --replicate.",
+        f"A tracked analysis input ({changed}) was just modified. "
+        f"{len(claims)} claim(s) in passport.yaml claim_manifest depend on it "
+        f"and are now potentially stale: {shown}. Before presenting, citing, or "
+        f"committing those numbers, re-run /peer-review --replicate so the "
+        f"integrity gate re-traces them. Do not assume the manuscript is correct "
+        f"and the code stale, or the reverse - one of the two must change, and "
+        f"which one is an empirical question.",
+    )
+
+
+def display_message(changed: str, claims: list[str]) -> tuple[str, str]:
+    shown = listed(claims)
+    return (
+        f"{changed} shows {len(claims)} tracked claim(s) [{shown}]. "
+        f"If a number changed, check the other places it appears.",
+        f"{changed} was just edited and is listed under appears_in for claim(s) {shown}. If one of "
+        f"their numbers changed, check it against evidence_origin and every other appears_in entry. "
+        f"Two displays agree when they match at the coarser display_precision.",
+    )
 
 
 def throttled(key: str) -> bool:
@@ -133,7 +196,7 @@ def throttled(key: str) -> bool:
 
 def main() -> int:
     try:
-        hook_input = json.load(sys.stdin)
+        hook_input = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))
     except (json.JSONDecodeError, ValueError, OSError):
         return 0
 
@@ -141,9 +204,6 @@ def main() -> int:
     file_path = tool_input.get("file_path")
     if not isinstance(file_path, str) or not file_path:
         return 0
-    if not WATCHED.search(file_path.replace("\\", "/")):
-        return 0
-
     project_dir = os.environ.get("CLAUDE_PROJECT_DIR") or hook_input.get("cwd") or ""
     if not project_dir:
         return 0
@@ -153,32 +213,20 @@ def main() -> int:
         return 0  # not a research-os project, or no ledger yet
 
     changed = relative_to_project(file_path, project_dir)
+    hits = dependent_claims(passport, changed)
+    if WATCHED.search(file_path.replace("\\", "/")) and hits.by_origin:
+        user_text, context = stale_message(changed, hits.by_origin)
+    elif hits.by_display:
+        user_text, context = display_message(changed, hits.by_display)
+    else:
+        return 0
     if throttled(changed):
         return 0
 
-    claims = dependent_claims(passport, changed)
-    if not claims:
-        return 0
-
-    shown = ", ".join(claims[:6]) + ("..." if len(claims) > 6 else "")
     json.dump(
         {
-            "systemMessage": (
-                f"{changed} changed - {len(claims)} claim(s) may be STALE [{shown}]. "
-                f"Re-verify with /peer-review --replicate."
-            ),
-            "hookSpecificOutput": {
-                "hookEventName": "PostToolUse",
-                "additionalContext": (
-                    f"A tracked analysis input ({changed}) was just modified. "
-                    f"{len(claims)} claim(s) in passport.yaml claim_manifest depend on it "
-                    f"and are now potentially stale: {shown}. Before presenting, citing, or "
-                    f"committing those numbers, re-run /peer-review --replicate so the "
-                    f"integrity gate re-traces them. Do not assume the manuscript is correct "
-                    f"and the code stale, or the reverse - one of the two must change, and "
-                    f"which one is an empirical question."
-                ),
-            },
+            "systemMessage": user_text,
+            "hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": context},
         },
         sys.stdout,
     )

@@ -59,7 +59,7 @@ def deny(reason: str) -> None:
 
 def main() -> int:
     try:
-        hook_input = json.load(sys.stdin)
+        hook_input = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))
     except (ValueError, OSError):
         hook_input = None
     if not isinstance(hook_input, dict):

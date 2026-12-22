@@ -2,7 +2,7 @@
 name: submit
 description: Submission phase (terminal) — journal targeting, replication package, environment capture, audit, citation conversion, AI-use disclosure, final gate. Requires the ARS integrity gate to have passed. Use on "submit", "which journal", "build the replication package".
 argument-hint: "[mode: target | package | environment | audit | format-convert | ai-disclosure | final] [journal name / citation style / venue (optional)] [--apply] [--docker]"
-allowed-tools: Read,Grep,Glob,Write,Edit,Bash,Task
+allowed-tools: Read,Grep,Glob,Write,Edit,Bash,Agent,Task
 ---
 
 # Submit
@@ -34,7 +34,8 @@ Assemble an AEA-compliant replication package (adapt file naming to non-AEA jour
 Produces:
 - Master script that runs all analyses end-to-end
 - README with data sources, computational requirements, instructions (`${CLAUDE_PLUGIN_ROOT}/skills/submit/templates/replication-readme.md`)
-- Data documentation and codebook
+- Data documentation and codebook. `scripts/data_inventory.py` lists files, hashes, row counts, and column names without printing a value; on restricted data the author runs it and clears the output first
+- A record of every variable or dataset a model produced (LLM-coded text, extracted fields): model ID, date, prompts, parameters, raw output, post-processing, and who checked a sample. Help with writing code does not belong here; it goes in the statement from `/submit ai-disclosure`
 - Organized file structure per AEA standards
 
 Save to `03_analysis/replication/`.
@@ -148,7 +149,7 @@ Generate a venue-appropriate statement disclosing AI assistance used in producin
 **Agent:** Writer (disclosure mode)
 
 Workflow:
-1. **Reconstruct actual AI use** from `passport.yaml` `pipeline.stages` (which phases ran) and `00_admin/process/journal.md` — e.g. literature search and screening (`/discover lit`), identification-strategy drafting (`/strategize`), code generation (`/analyze`), drafting/editing assistance (`/write`), and review (`/peer-review`). Do not claim uses that didn't happen; do not omit uses that did.
+1. **Reconstruct actual AI use** from `passport.yaml` `pipeline.stages` (which phases ran) and `00_admin/process/journal.md` — e.g. literature search and screening (`/discover lit`), identification-strategy drafting (`/strategize`), code generation (`/analyze`), drafting/editing assistance (`/write`), and review (`/peer-review`). Do not claim uses that didn't happen; do not omit uses that did. Claude Code's auto memory can also influence an analysis without appearing in any log; if it was on while reported numbers were produced, note it in the journal (`CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` turns it off for a session).
 2. Select the disclosure template matching the venue's policy family from `${CLAUDE_PLUGIN_ROOT}/skills/submit/templates/ai-disclosure-statement.md` (economics-journal / ICMJE-style / funding-body / preprint-server families — fall back to the generic template if the venue isn't listed, and flag that the user should check the venue's actual policy).
 3. Draft the statement in the venue's expected location (methods/acknowledgments footnote, or a separate disclosure section) and register any human-in-the-loop verification performed (e.g., "all statistical results were verified against script output; all citations were checked by the author").
 4. Save to `04_paper/submission/ai_disclosure_statement.md`, updating in place. Flag it clearly: **the user must confirm accuracy and insert it per the venue's actual submission instructions** — this is a draft, not a filed disclosure.

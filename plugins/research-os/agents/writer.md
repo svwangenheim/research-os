@@ -105,6 +105,7 @@ For every non-trivial claim in the manuscript, populate the **`claim_manifest` i
 | `evidence_origin` | `bibkey` \| `data:<path>` \| `analysis:<script>` \| `reasoning` |
 | `intent` | support \| motivate \| contrast |
 | `verified` | set by the integrity gate |
+| `appears_in` | optional, for a number shown in more than one place: `path`, `locator`, `display_precision` (decimals shown) for each table, section, or slide |
 
 Do NOT write a standalone `claim_source_map_*.md` — the manifest lives in the passport. The writer-critic and verifier verify the manifest against the manuscript (INV-22).
 

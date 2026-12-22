@@ -10,6 +10,16 @@ This is a template. Replace the placeholder thresholds and providers with the ac
 2. **Nothing leaves without disclosure clearance.** Any table, figure, coefficient or count built on restricted data passes disclosure review *before* it appears in a draft, a slide, a commit, or an email. The provider's official review is mandatory and final; anything done locally is a pre-screen.
 3. **Access is per-person, per-agreement.** A co-author without the DUA cannot receive the data, the identifiers, or outputs that fail disclosure rules. A handoff carries *instructions to obtain access*, never the data.
 
+## Keep restricted data off the model
+
+Anything Claude reads is sent to the model provider. "Never leaves the machine" therefore includes Claude's context: Claude writes code that runs *on* the data and does not read the data. Script output counts too, so print dimensions and checks, not rows.
+
+- **Add deny rules** for `Read`, `Edit`, `Glob`, and `Grep` on every restricted path in `~/.claude/settings.json` or the project's settings. They cover Claude's file tools, not every shell command, so they back up this rule and do not replace it. `hooks/data-consent.py` is a further prompt, not a boundary.
+- **Third-party plugins that run inside Claude Code can approve what a rule refused**, unless the machine has managed settings. Install none in a restricted project, and check `/plugin` for what is active.
+- **Memory and tracing add-ons record sessions**, some including tool output. Use none here, or one whose allowlist excludes these paths.
+- **Claude Code keeps its own copies.** Transcripts, with tool output word for word, are in `~/.claude/projects/`, earlier versions of edited files in `~/.claude/file-history/`, prompts in `~/.claude/history.jsonl`, and large pastes in `~/.claude/paste-cache/`. If restricted content entered a session, do not resume or `/checkpoint` it. Preview `claude project purge <path> --dry-run`, let the user decide, and then clear the paste cache and the scratchpad, which the purge does not touch. The destruction terms of your agreement cover these copies.
+- **To describe data without reading it**, the author runs `scripts/data_inventory.py`: size, hash, row count, and column names, never a value. Its output is derived from the data, so clear it under your agreement before it is shared.
+
 ## Disclosure avoidance
 
 Encode your provider's actual thresholds here — they differ, and using the wrong one is itself a violation:

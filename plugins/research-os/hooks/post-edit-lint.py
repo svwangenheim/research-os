@@ -143,7 +143,7 @@ def findings_only(report: str) -> str:
 
 def main() -> int:
     try:
-        hook_input = json.load(sys.stdin)
+        hook_input = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))
     except (json.JSONDecodeError, ValueError, OSError):
         return 0
 

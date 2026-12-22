@@ -2,7 +2,7 @@
 name: analyze
 description: Analysis phase of the research-os pipeline. Dispatches Coder and Data-engineer with coder-critic review; R, Python, Julia. Use to write or run data analysis for a paper.
 argument-hint: "[dataset path or goal] Options: --dual [lang1,lang2]"
-allowed-tools: Read,Grep,Glob,Write,Edit,Bash,Task
+allowed-tools: Read,Grep,Glob,Write,Edit,Bash,Agent,Task
 ---
 
 # Analyze

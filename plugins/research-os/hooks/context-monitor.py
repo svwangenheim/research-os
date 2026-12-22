@@ -13,16 +13,16 @@ to `passport.yaml` and the process log, `/wiki-push` routes findings into the
 vault. (Pedro Sant'Anna's original nudges at a learning skill; that is the right target
 in a workflow whose durable layer is a skills directory, not ours.)
 
-The percentage is a COARSE PROXY. When the hook receives a `transcript_path` we
-estimate tokens from the transcript's size against CLAUDE_CONTEXT_WINDOW_TOKENS;
-otherwise we fall back to counting tool calls. Neither is exact. Treat it as an
-early-warning signal, not a gauge - and note the estimate is deliberately shown
-with a "~" everywhere it surfaces.
+Where the percentage comes from. Claude Code gives the exact figure only to the
+status line, so scripts/statusline.py saves it to `context-native.json` and this
+hook uses it when it belongs to the same session. Without a status line (the
+desktop app, for one) it falls back to a COARSE PROXY: transcript size against
+CLAUDE_CONTEXT_WINDOW_TOKENS, or a count of tool calls. Treat that as an early
+warning, not a gauge. It is shown with a "~" everywhere it surfaces.
 
-Also writes the latest estimate to `context-pct.txt` so the status line can
-display it without recomputing.
+The proxy is written to `context-pct.txt` for the status line to fall back on.
 
-Hook Event: PostToolUse (matcher: Bash|Task)
+Hook Event: PostToolUse (matcher: Bash|PowerShell|Agent|Task)
 Output: exit 0 + JSON with `systemMessage` and `additionalContext`.
 Fail-open: any error exits 0, silently.
 """
@@ -78,6 +78,21 @@ def save_cache(data: dict) -> None:
         )
     except OSError:
         pass
+
+
+def start_session(session_id: str) -> None:
+    """Each threshold is shown once per session, so a new session starts clean."""
+    if session_id and read_cache().get("session_id") != session_id:
+        save_cache({"session_id": session_id})
+
+
+def native_percentage(session_id: str) -> float | None:
+    """The exact figure saved by the status line, if it is from this session."""
+    try:
+        saved = json.loads((state_dir() / "context-native.json").read_text(encoding="utf-8"))
+        return float(saved["percentage"]) if session_id and saved["session_id"] == session_id else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
 
 
 def estimate_percentage(hook_input: dict) -> float:
@@ -136,11 +151,14 @@ def emit(system_message: str, context: str) -> None:
 
 def main() -> int:
     try:
-        hook_input = json.load(sys.stdin)
+        hook_input = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))
     except (json.JSONDecodeError, ValueError, OSError):
         hook_input = {}
 
-    percentage = estimate_percentage(hook_input)
+    session_id = str(hook_input.get("session_id") or "")
+    start_session(session_id)
+    native = native_percentage(session_id)
+    percentage = estimate_percentage(hook_input) if native is None else native
 
     try:
         (state_dir() / "context-pct.txt").write_text(f"{percentage:.0f}", encoding="utf-8")
@@ -158,7 +176,7 @@ def main() -> int:
             emit(
                 f"Context ~{percentage:.0f}% - if a durable finding emerged, "
                 f"/checkpoint or /wiki-push it before auto-compaction.",
-                f"Context usage is approximately {percentage:.0f}% (coarse proxy). If this "
+                f"Context usage is approximately {percentage:.0f}%. If this "
                 f"session produced a decision worth keeping or a finding that belongs in the "
                 f"vault, run /checkpoint (session state) or /wiki-push (durable knowledge) "
                 f"now - auto-compaction discards the detail that makes them worth writing.",
@@ -170,7 +188,7 @@ def main() -> int:
         emit(
             f"Context ~{percentage:.0f}% - auto-compact is close. "
             f"Finish the current task at full quality.",
-            f"Context ~{percentage:.0f}% (coarse proxy); auto-compaction is approaching. "
+            f"Context ~{percentage:.0f}%; auto-compaction is approaching. "
             f"Complete the current task without cutting corners or skipping verification. "
             f"Make sure the active plan and the process log are on disk - the PreCompact hook "
             f"captures state, but it cannot reconstruct reasoning that was never written down.",
@@ -181,7 +199,7 @@ def main() -> int:
     if percentage >= THRESHOLD_WARN and not cache.get("shown_warn"):
         emit(
             f"Context ~{percentage:.0f}% - auto-compact approaching; no rush.",
-            f"Context ~{percentage:.0f}% (coarse proxy). Ensure the active plan and the "
+            f"Context ~{percentage:.0f}%. Ensure the active plan and the "
             f"process log are current on disk before compaction.",
         )
         mark_shown("warn")

@@ -1,6 +1,6 @@
 ---
 name: wiki-promotion-council
-description: Five-critic council that votes YES/NO on whether a candidate note or edit may enter the thematic wiki. Each critic reviews one dimension - layer-routing, canonicity, staleness, evidence, format - in an isolated forked context. The gate that licenses auto-write. Invoked by /wiki-push, /wiki-ingest, and /wiki-maintain.
+description: Five-critic council that votes YES/NO on whether a candidate note or edit may enter the thematic wiki. Each critic reviews one dimension - layer-routing, canonicity, staleness, evidence, format - in its own fresh context. The gate that licenses auto-write. Invoked by /wiki-push, /wiki-ingest, and /wiki-maintain.
 tools: Read, Grep, Glob
 model: opus
 effort: high
@@ -81,7 +81,7 @@ Do not add commentary. Do not comment on the other four dimensions. Do not recom
 
 ## Why the isolation matters
 
-Each critic runs in a forked context and cannot see the others' votes, the user's intent, or the calling skill's reasoning. Five honest one-dimension verdicts let the aggregate distinguish "this is well-evidenced but duplicates an existing page" from "this is novel but unsourced" — two situations a single composite reviewer would both report as "looks mostly fine", and which call for opposite actions.
+Each critic runs as a separate named subagent in a fresh context, never as a conversation fork, and cannot see the others' votes, the user's intent, or the calling skill's reasoning. Five honest one-dimension verdicts let the aggregate distinguish "this is well-evidenced but duplicates an existing page" from "this is novel but unsourced" — two situations a single composite reviewer would both report as "looks mostly fine", and which call for opposite actions.
 
 ## Cross-references
 

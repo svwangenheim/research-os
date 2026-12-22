@@ -33,6 +33,9 @@ passport.yaml's claim_manifest against the artifacts they cite:
    the referenced output (03_analysis/output/, 04_paper/academic_paper/tables/
    and figures/). Apply the tolerances in the plugin's
    skills/analyze/config/replication-tolerances.json -- do not eyeball them.
+   If the claim lists appears_in, also compare every place named there, at the
+   coarser display_precision. A place where the number is missing or differs is
+   a FAIL; name the place.
 3. Assign each claim one of: PASS (within tolerance), EXPLAINED (outside
    tolerance, but the manifest or the surrounding notes name a concrete,
    specific alternative specification that accounts for the gap -- a vague or

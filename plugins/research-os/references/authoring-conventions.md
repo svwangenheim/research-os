@@ -32,7 +32,7 @@ One directory per skill under `skills/<name>/`, kebab-case, with `SKILL.md` at i
 name: wiki-push
 description: Write durable knowledge from this session back — personal synthesis UP into _brain/, objective concept, method, and dataset knowledge DOWN into the thematic wiki. Use after work blocks.
 argument-hint: "[scope: session | project | all] [--dry-run]"
-allowed-tools: Read,Grep,Glob,Write,Edit,Bash,Task
+allowed-tools: Read,Grep,Glob,Write,Edit,Bash,Agent,Task
 ---
 ```
 
@@ -41,7 +41,7 @@ allowed-tools: Read,Grep,Glob,Write,Edit,Bash,Task
 | `name` | yes | Matches the directory name exactly. |
 | `description` | yes | One to three sentences: **what it does**, then **when to use it**, ending in a `Use when…` / `Use on…` / `Use for…` clause carrying the literal phrases a user would type. This clause is what the router matches on; a description without it is invisible to auto-invocation. Target 120–250 characters. |
 | `argument-hint` | yes, if it takes arguments | Quoted. Mode keywords first, flags last: `"[mode: a \| b] [--flag]"`. Every flag here must be documented in the body, and every documented flag must appear here. |
-| `allowed-tools` | yes | Comma-separated, no spaces, no JSON array: `Read,Grep,Glob,Write`. Must cover every tool the body tells Claude to invoke. Note that this **pre-approves**, it does not restrict — use `disallowed-tools` to actually remove a tool from a read-only skill. |
+| `allowed-tools` | yes | Comma-separated, no spaces, no JSON array: `Read,Grep,Glob,Write`. Must cover every tool the body tells Claude to invoke. Note that this **pre-approves**, it does not restrict — use `disallowed-tools` to actually remove a tool from a read-only skill. List `Agent` and `Task` together: `Agent` is the current name of the tool that starts subagents, `Task` the old one. |
 | `disable-model-invocation` | when applicable | `true` for skills that create a persistent, load-bearing file the user must explicitly intend (`/create-project`, `/checkpoint`). Not for skills that write disposable reports. |
 | `user-invocable` | when applicable | `true` for session-guard skills with no model-invocation path (`/careful`, `/freeze`). |
 | `origin` | vendored skills only | Upstream repo and licence for a skill imported wholesale. Ours only; neither upstream uses it. |

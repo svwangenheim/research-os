@@ -99,6 +99,9 @@ Present a compact summary:
 ### Memory updates
 - [new learnings to save — or "None"]
 
+### In flight
+- [what is still running] — lands in [path] — check with [command] — done when [condition] (or "none": always say so)
+
 ### Discarded as noise
 - [failed hypothesis / abandoned approach / debugging dead-end] — [why it didn't work]
 - [or "None — nothing explored and rejected this session"]
@@ -146,6 +149,7 @@ sessions:
   - date: "YYYY-MM-DD"
     summary: "<what was done — concrete>"
     next: "<planned next step>"
+    in_flight: "<job still running, where it lands, how to check it>"  # omit when nothing is running
 ```
 
 If the pipeline advanced, update `pipeline.current_stage` and the relevant `pipeline.stages.<stage>` (`status`, `score`) to reflect the latest agent/critic result. Append only to `sessions:`; never rewrite prior entries.

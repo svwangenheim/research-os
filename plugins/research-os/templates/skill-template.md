@@ -24,7 +24,7 @@ Write something else when:
 name: your-skill-name
 description: [What it does, one clause.] [What it produces or dispatches, one clause.] Use when the user says "[trigger phrase]", "[trigger phrase]", or [situation].
 argument-hint: "[mode: a | b | c] [target] [--flag]"
-allowed-tools: Read,Grep,Glob,Write,Edit,Bash,Task
+allowed-tools: Read,Grep,Glob,Write,Edit,Bash,Agent,Task
 ---
 
 # Skill Name

@@ -169,8 +169,9 @@ Extracted from `coder-critic.md`. Used by the coder-critic agent for code review
 - DGP function is standalone (takes seed, returns data)?
 - Seeds pre-generated and documented?
 - Simulation parameters defined as named constants, not scattered?
-- Coverage, bias, RMSE computed and reported correctly?
-- Parallel seeds handled properly (`future.seed`, `L'Ecuyer-CMRG`)?
+- Coverage, bias, RMSE computed and reported correctly, with Monte Carlo standard errors? Failed replications counted, not dropped silently?
+- Header states which assumptions the DGP satisfies and which it breaks, and the code checks them? A run that breaks an assumption cannot support a claim made under that assumption.
+- Parallel seeds set per replication, not per worker (`future.seed`, `L'Ecuyer-CMRG`), and identical results shown for two core counts?
 
 ---
 

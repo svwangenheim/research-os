@@ -6,27 +6,27 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'PY=$(command -v python3 || command -v python); exec \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/hooks/protect-files.py\"'",
+            "command": "sh -c 'S=\"${CLAUDE_PLUGIN_ROOT}/hooks/protect-files.py\"; [ -f \"$S\" ] || exit 0; PY=$(command -v python3 || command -v python) || exit 0; exec \"$PY\" \"$S\"'",
             "timeout": 5
           }
         ]
       },
       {
-        "matcher": "Bash|Write|Edit|MultiEdit",
+        "matcher": "Bash|PowerShell|Write|Edit|MultiEdit",
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'PY=$(command -v python3 || command -v python); exec \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/hooks/git-guardrails.py\"'",
+            "command": "sh -c 'S=\"${CLAUDE_PLUGIN_ROOT}/hooks/git-guardrails.py\"; [ -f \"$S\" ] || exit 0; PY=$(command -v python3 || command -v python) || exit 0; exec \"$PY\" \"$S\"'",
             "timeout": 5
           }
         ]
       },
       {
-        "matcher": "Edit|Write|Bash",
+        "matcher": "Edit|Write|Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'PY=$(command -v python3 || command -v python); exec \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/hooks/session-guard.py\"'",
+            "command": "sh -c 'S=\"${CLAUDE_PLUGIN_ROOT}/hooks/session-guard.py\"; [ -f \"$S\" ] || exit 0; PY=$(command -v python3 || command -v python) || exit 0; exec \"$PY\" \"$S\"'",
             "timeout": 5
           }
         ]
@@ -36,7 +36,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'PY=$(command -v python3 || command -v python); exec \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/hooks/data-consent.py\"'",
+            "command": "sh -c 'S=\"${CLAUDE_PLUGIN_ROOT}/hooks/data-consent.py\"; [ -f \"$S\" ] || exit 0; PY=$(command -v python3 || command -v python) || exit 0; exec \"$PY\" \"$S\"'",
             "timeout": 5
           }
         ]
@@ -47,7 +47,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'PY=$(command -v python3 || command -v python); exec \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/hooks/pre-compact.py\"'",
+            "command": "sh -c 'S=\"${CLAUDE_PLUGIN_ROOT}/hooks/pre-compact.py\"; [ -f \"$S\" ] || exit 0; PY=$(command -v python3 || command -v python) || exit 0; exec \"$PY\" \"$S\"'",
             "timeout": 10
           }
         ]
@@ -58,12 +58,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'PY=$(command -v python3 || command -v python); exec \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/hooks/session-journal.py\"'",
+            "command": "sh -c 'S=\"${CLAUDE_PLUGIN_ROOT}/hooks/session-journal.py\"; [ -f \"$S\" ] || exit 0; PY=$(command -v python3 || command -v python) || exit 0; exec \"$PY\" \"$S\"'",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "sh -c 'PY=$(command -v python3 || command -v python); exec \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/hooks/dialogue-triggers.py\"'",
+            "command": "sh -c 'S=\"${CLAUDE_PLUGIN_ROOT}/hooks/dialogue-triggers.py\"; [ -f \"$S\" ] || exit 0; PY=$(command -v python3 || command -v python) || exit 0; exec \"$PY\" \"$S\"'",
             "timeout": 10
           }
         ]
@@ -75,7 +75,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'PY=$(command -v python3 || command -v python); exec \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/hooks/post-compact-restore.py\"'",
+            "command": "sh -c 'S=\"${CLAUDE_PLUGIN_ROOT}/hooks/post-compact-restore.py\"; [ -f \"$S\" ] || exit 0; PY=$(command -v python3 || command -v python) || exit 0; exec \"$PY\" \"$S\"'",
             "timeout": 5
           }
         ]
@@ -85,7 +85,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'PY=$(command -v python3 || command -v python); exec \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/hooks/wiki-context.py\"'",
+            "command": "sh -c 'S=\"${CLAUDE_PLUGIN_ROOT}/hooks/wiki-context.py\"; [ -f \"$S\" ] || exit 0; PY=$(command -v python3 || command -v python) || exit 0; exec \"$PY\" \"$S\"'",
             "timeout": 10
           }
         ]
@@ -97,27 +97,27 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'PY=$(command -v python3 || command -v python); exec \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/hooks/post-edit-lint.py\"'",
+            "command": "sh -c 'S=\"${CLAUDE_PLUGIN_ROOT}/hooks/post-edit-lint.py\"; [ -f \"$S\" ] || exit 0; PY=$(command -v python3 || command -v python) || exit 0; exec \"$PY\" \"$S\"'",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "sh -c 'PY=$(command -v python3 || command -v python); exec \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/hooks/claim-reconcile.py\"'",
+            "command": "sh -c 'S=\"${CLAUDE_PLUGIN_ROOT}/hooks/claim-reconcile.py\"; [ -f \"$S\" ] || exit 0; PY=$(command -v python3 || command -v python) || exit 0; exec \"$PY\" \"$S\"'",
             "timeout": 5
           },
           {
             "type": "command",
-            "command": "sh -c 'PY=$(command -v python3 || command -v python); exec \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/hooks/dialogue-triggers.py\"'",
+            "command": "sh -c 'S=\"${CLAUDE_PLUGIN_ROOT}/hooks/dialogue-triggers.py\"; [ -f \"$S\" ] || exit 0; PY=$(command -v python3 || command -v python) || exit 0; exec \"$PY\" \"$S\"'",
             "timeout": 5
           }
         ]
       },
       {
-        "matcher": "Bash|Task",
+        "matcher": "Bash|PowerShell|Agent|Task",
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'PY=$(command -v python3 || command -v python); exec \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/hooks/context-monitor.py\"'",
+            "command": "sh -c 'S=\"${CLAUDE_PLUGIN_ROOT}/hooks/context-monitor.py\"; [ -f \"$S\" ] || exit 0; PY=$(command -v python3 || command -v python) || exit 0; exec \"$PY\" \"$S\"'",
             "timeout": 5
           }
         ]
@@ -127,7 +127,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'PY=$(command -v python3 || command -v python); exec \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/hooks/data-consent.py\"'",
+            "command": "sh -c 'S=\"${CLAUDE_PLUGIN_ROOT}/hooks/data-consent.py\"; [ -f \"$S\" ] || exit 0; PY=$(command -v python3 || command -v python) || exit 0; exec \"$PY\" \"$S\"'",
             "timeout": 5
           }
         ]

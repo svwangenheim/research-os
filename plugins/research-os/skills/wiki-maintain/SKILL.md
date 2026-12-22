@@ -2,7 +2,7 @@
 name: wiki-maintain
 description: Audit and remediate registered thematic wikis to A-tier standards — summaries, canonical concepts, methods, datasets, synthesis, links — and re-convert garbled PDF twins. Use on "check the wiki", "clean up the wiki", or after a run of ingests.
 argument-hint: "[--wiki <theme>] [--review-auto [--since <date>]] [--synthesize] [optional scope: all | summaries | concepts | methods | datasets | synthesis | reconvert | path]"
-allowed-tools: Read, Write, Edit, Bash, Glob, Grep, Task
+allowed-tools: Read, Write, Edit, Bash, Glob, Grep, Agent, Task
 ---
 
 # Wiki Maintain

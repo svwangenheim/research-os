@@ -1,19 +1,19 @@
 ---
 name: check-update-upstream-repos
-description: Diff research-os's tracked upstream repos (clo-author, ARS, obsidian-second-brain) against their current state and recommend what to adopt. Use on "check upstream", "what's new upstream", or roughly bimonthly.
+description: Diff research-os's tracked upstream repos (clo-author, ARS, claude-code-my-workflow, obsidian-second-brain) against their current state and recommend what to adopt. Use on "check upstream", "what's new upstream", or roughly bimonthly.
 argument-hint: "[repo name, optional — checks all tracked repos by default]"
 allowed-tools: Read, Write, Edit, Bash, WebFetch
 ---
 
 # Check Update: Upstream Repos
 
-research-os's pipeline is built on two reference repos (clo-author, ARS) and watches one more for adoptable ideas (obsidian-second-brain).
+research-os's pipeline is built on three reference repos (clo-author, ARS, claude-code-my-workflow) and watches one more for adoptable ideas (obsidian-second-brain).
 This skill diffs their **live** current state against what we last looked at —
 never a static local mirror, which would itself need to be kept in sync to
 stay meaningful as a diff target.
 
 **Input:** `$ARGUMENTS` — optionally a repo name (`clo-author`, `academic-research-skills`,
-`obsidian-second-brain`) to check just one; otherwise checks every tracked repo.
+`claude-code-my-workflow`, `obsidian-second-brain`) to check just one; otherwise checks every tracked repo.
 
 State lives in `${CLAUDE_PLUGIN_ROOT}/state/upstream-repos.json` — the single
 source of truth for what "last checked" means per repo. Read it first.

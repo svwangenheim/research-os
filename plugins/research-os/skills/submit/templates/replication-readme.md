@@ -10,6 +10,14 @@
 |-------------|--------|----------|-------|
 | [Source] | [Public/Restricted] | [URL/path] | [How to obtain] |
 
+## AI-Generated Data
+
+[Delete this section if no model produced data used in the analysis. AI help with writing code is disclosed in the AI-use statement, not here.]
+
+| Output | Model ID and date | Prompts | Parameters | Raw output | Post-processing | Checked by |
+|--------|-------------------|---------|------------|------------|-----------------|------------|
+| [variable or file] | [exact model ID, date run] | [file with the exact prompts] | [temperature, seed] | [path] | [script] | [who, sample size, agreement] |
+
 ## Computational Requirements
 
 - **Software:** R [version] / Python [version]

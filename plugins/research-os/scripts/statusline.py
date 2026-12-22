@@ -97,21 +97,36 @@ def project_fields(cwd: str) -> list[str]:
     return fields
 
 
-def context_field() -> str | None:
-    """Context estimate, written by hooks/context-monitor.py."""
+def session_state_dir() -> Path:
     project_dir = os.environ.get("CLAUDE_PROJECT_DIR", "")
     digest = hashlib.md5(project_dir.encode()).hexdigest()[:8] if project_dir else "default"
-    path = Path.home() / ".claude" / "sessions" / digest / "context-pct.txt"
+    return Path.home() / ".claude" / "sessions" / digest
+
+
+def context_field(snapshot: dict) -> str | None:
+    """Exact context use from the snapshot, or the estimate from hooks/context-monitor.py.
+
+    The exact figure reaches only the status line, so it is saved for that hook.
+    """
+    used = (snapshot.get("context_window") or {}).get("used_percentage")
+    if isinstance(used, (int, float)):
+        saved = {"session_id": snapshot.get("session_id"), "percentage": used}
+        try:
+            session_state_dir().mkdir(parents=True, exist_ok=True)
+            (session_state_dir() / "context-native.json").write_text(json.dumps(saved), encoding="utf-8")
+        except OSError:
+            pass  # the display still works; the hook falls back to its estimate
+        return f"ctx {used:.0f}%"
     try:
-        value = path.read_text(encoding="utf-8").strip()
+        value = (session_state_dir() / "context-pct.txt").read_text(encoding="utf-8").strip()
     except OSError:
         return None
-    return f"ctx {value}%" if value.isdigit() else None
+    return f"ctx ~{value}%" if value.isdigit() else None
 
 
 def main() -> int:
     try:
-        snapshot = json.load(sys.stdin)
+        snapshot = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))
     except (json.JSONDecodeError, ValueError, OSError):
         snapshot = {}
 
@@ -132,7 +147,7 @@ def main() -> int:
 
     parts.extend(project_fields(cwd))
 
-    context = context_field()
+    context = context_field(snapshot)
     if context:
         parts.append(context)
 

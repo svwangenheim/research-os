@@ -285,7 +285,7 @@ def build_digest(project_dir: Path) -> str | None:
 
 def main() -> int:
     try:
-        hook_input = json.load(sys.stdin)
+        hook_input = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))
     except (json.JSONDecodeError, ValueError, OSError):
         hook_input = {}
 

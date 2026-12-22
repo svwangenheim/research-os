@@ -18,6 +18,12 @@
       "role": "Peer LLM-maintained vault system (OKM standard). NOT integrated — watched for adoptable ideas only. research-os is deliberately more rigorous for research (immutable sources, preserved contradictions, human-readable notes); a diff here means: scan new commits for patterns worth porting (freshness/confidence conventions, MOC/index ideas, capture->graduate flow, scheduled-agent designs), never a wholesale adoption.",
       "last_seen_sha": "65e5233c8365802edc1b7ac8098093b2dfc4a2f5",
       "last_checked": "2026-12-22"
+    },
+    "claude-code-my-workflow": {
+      "github": "pedrohcgs/claude-code-my-workflow",
+      "role": "Harness patterns: hooks over instructions, model/effort routing, fresh-context verification, promotion council, deterministic self-governance. A teaching and paper template, so most of its diff (slides, TikZ, review bridges, method-specific vetoes) does not apply; look at hooks, rules, and the reproducibility and data-protection skills. Its CHANGELOG.md is the quickest way in.",
+      "last_seen_sha": "fe7077463c06e6d1572bb6c13d1b00525a4ff28e",
+      "last_checked": "2026-12-22"
     }
   }
 }

@@ -256,7 +256,7 @@ def record_if_gated(payload: dict[str, Any]) -> None:
 
 def main() -> int:
     try:
-        payload = json.load(sys.stdin)
+        payload = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))
     except (json.JSONDecodeError, ValueError):
         return 0
     if not isinstance(payload, dict):

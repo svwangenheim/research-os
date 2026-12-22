@@ -2,7 +2,7 @@
 
 The integrity gate in `quality.md` §3 is thorough and late. It runs at `/peer-review` and again at `/submit`, which means a fabricated citation introduced during `/discover lit` survives into the strategy memo, the introduction, and three days of argument built on top of it. By the time the gate catches it, the fix is structural rather than a corrected line.
 
-Post-Flight closes that gap. Any skill whose output contains independently checkable factual claims verifies them **before returning**, using a forked verifier that has never seen the draft.
+Post-Flight closes that gap. Any skill whose output contains independently checkable factual claims verifies them **before returning**, using a verifier that starts in a fresh context and has never seen the draft.
 
 This is the output-side twin of the Pre-*-Report phases (`Pre-Strategy`, `Pre-Code`, `Pre-Theory`). Those prove the inputs were read; this proves the output holds.
 
@@ -38,7 +38,7 @@ Skip opinions ("this is a promising direction"), forward-looking suggestions ("t
 | "Is Callaway and Sant'Anna (2021) about DiD?" | "In Callaway & Sant'Anna (2021), *J. Econometrics*, what is the estimator named in Section 4?" |
 | "Does the estimator need parallel trends?" | "Does Assumption 2 state conditional or unconditional parallel trends?" |
 
-**4. Verify in a fresh context, then reconcile.** Spawn `claim-verifier` via `Task` with `subagent_type=claim-verifier` and `context: fork`. Pass the claims, the questions, and pointers to source material. **Do not pass the draft.** Forking removes it automatically; passing it back defeats the point.
+**4. Verify in a fresh context, then reconcile.** Start `claim-verifier` with the `Agent` tool, `subagent_type=claim-verifier`. A named subagent starts with an empty context and sees only the prompt you write. Pass the claims, the questions, and pointers to source material. **Do not pass the draft, and never use a conversation fork** (`subagent_type=fork`, `/fork`): a fork inherits the whole conversation, draft included, so the verifier would be checking its own work.
 
 Then act on the outcome:
 
@@ -53,7 +53,7 @@ Every skill applying this rule appends:
 ```markdown
 ## Post-Flight Verification
 
-**Claims extracted:** N · **Verified independently:** N (forked `claim-verifier`)
+**Claims extracted:** N · **Verified independently:** N (fresh-context `claim-verifier`)
 **Outcome:** PASS | PARTIAL | FAIL → regenerated
 
 ### Unverifiable (check these yourself)
@@ -84,12 +84,12 @@ Both exist; neither replaces the other.
 | When | At generation, inside the skill | At `/peer-review` and `/submit` |
 | Scope | The claims in this one output | Every claim in `claim_manifest` |
 | Blocking | No — flags and regenerates | Yes — blocks the phase transition |
-| Independence | Context isolation (forked, draft-blind) | Separation of powers (no agent clears its own work) |
+| Independence | Context isolation (fresh context, draft-blind) | Separation of powers (no agent clears its own work) |
 
 Post-Flight makes the gate's job smaller. It does not make it optional.
 
 ## Cross-references
 
-- `${CLAUDE_PLUGIN_ROOT}/agents/claim-verifier.md` — the forked verifier.
+- `${CLAUDE_PLUGIN_ROOT}/agents/claim-verifier.md` — the fresh-context verifier.
 - `${CLAUDE_PLUGIN_ROOT}/rules/quality.md` — the blocking integrity gate.
 - `${CLAUDE_PLUGIN_ROOT}/references/orchestration-schemas.md` — the hallucination gate reuses this mechanism against a judge's own findings.

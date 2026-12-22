@@ -2,7 +2,7 @@
 name: research-os-help
 description: research-os front door. Inside a project, reports the pipeline stage and exact next step; outside one, routes you to the right skill. Use for "what's next" or "what can this do". Has an ELI5 mode.
 argument-hint: "[nothing | explain | list | eli5]"
-allowed-tools: Read,Glob,Grep,Bash,AskUserQuestion,Skill,Task
+allowed-tools: Read,Glob,Grep,Bash,AskUserQuestion,Skill,Agent,Task
 ---
 
 # research-os Help
@@ -89,7 +89,7 @@ Three things can stop a stage regardless of its score. Name whichever applies in
 
 1. **`integrity.unresolved` is non-empty** — the ARS gate failed. `/peer-review` will not dispatch the editor and `/submit` will not run. Say which check failed (`graph.py why integrity` names it directly; the graph's `editor` node also blocks on this).
 2. **A claim is STALE.** The `claim-reconcile` hook flags this in-session when an analysis script changes under a recorded claim. `/peer-review --replicate` re-verifies; `/diagnose` localizes which step drifted.
-3. **A post-flight FAIL was surfaced but not resolved** — a citation or number the forked verifier contradicted.
+3. **A post-flight FAIL was surfaced but not resolved** — a citation or number the verifier contradicted.
 
 #### Cross-cutting (recommend when relevant, not stage-bound)
 - **Start of any work session:** the SessionStart hook already injects a short wiki digest — stage-relevant concepts, methods or datasets, plus any unpushed items. Run `/wiki-pull` for the full read when the digest is not enough.
@@ -100,7 +100,7 @@ Three things can stop a stage regardless of its score. Name whichever applies in
 - **Spot latent cross-theme links:** `/connect [themeA] [themeB]` — read-only bridge-finder.
 - **Overview anytime:** `/dashboard` (living `project_dashboard.html`).
 - **First time / new machine:** `/wiki-setup` (bootstrap or repair the whole knowledge layer); `/add-thematic-wiki` to register a new thematic wiki.
-- **~Bimonthly:** `/check-update-upstream-repos` (diffs clo-author / ARS / obsidian-second-brain against upstream).
+- **~Bimonthly:** `/check-update-upstream-repos` (diffs clo-author / ARS / claude-code-my-workflow / obsidian-second-brain against upstream).
 
 ### Step 3 — Present + optionally advance
 
@@ -178,7 +178,7 @@ also enumerate live from `${CLAUDE_PLUGIN_ROOT}/skills/*/SKILL.md` +
 - `/pending` — surface uncommitted/unpushed work across projects, gated by `automation-consent.yaml`.
 
 **Maintenance:**
-- `/check-update-upstream-repos` — diff tracked upstreams (clo-author, ARS, obsidian-second-brain) against live HEAD.
+- `/check-update-upstream-repos` — diff tracked upstreams (clo-author, ARS, claude-code-my-workflow, obsidian-second-brain) against live HEAD.
 
 ### Scheduled routines (optional, local)
 Specs live in `${CLAUDE_PLUGIN_ROOT}/references/scheduled-agents.md`: nightly reproducibility check · weekly literature delta · weekly vault-health audit.
@@ -264,7 +264,7 @@ End by asking if they want to try one of these now.
 research-os layers:
 - **Projects** — `/create-project` scaffolds a numbered project; the pipeline turns it into a paper.
 - **Knowledge** — two layers in one Obsidian root: Claude-only **thematic wikis** (`/wiki-ingest`, `/wiki-maintain`, `/connect`) and your personal **`_brain/`** second brain (`/wiki-setup`, `/add-thematic-wiki`, `/wiki-pull`, `/wiki-push`). Objective facts go down to a wiki; personal/cross-theme thinking goes up into `_brain/`. Humans read the wikis but don't hand-edit them.
-- **Maintenance** — `/check-update-upstream-repos` tracks clo-author, ARS, and obsidian-second-brain (watched for ideas).
+- **Maintenance** — `/check-update-upstream-repos` tracks clo-author, ARS, claude-code-my-workflow, and obsidian-second-brain (watched for ideas).
 - **Complementary (separate plugin, called into, not vendored):** `dz-core` — branded charts (`dz-core:create-chart`), branded PDF (`dz-core:create-paper`), Instagram tiles, onboarding.
 
 ---

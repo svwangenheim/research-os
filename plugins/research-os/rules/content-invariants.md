@@ -36,7 +36,7 @@ research-os produces one output type — `academic_paper` — scaffolded into `0
 
 **INV-10.** `hyperref` loaded second-to-last in preamble; `cleveref` loaded immediately after it.
 
-**INV-11.** Numbers in text match the tables and figures exactly. No rounding discrepancies, no stale values.
+**INV-11.** Numbers in text match the tables and figures exactly. No rounding discrepancies, no stale values. Two places that show the same number with different precision agree when they match at the coarser one: 0.043 and 0.04 agree, 0.043 and 0.05 do not.
 
 **INV-12.** No titles inside ggplot/matplotlib figures. Titles go in LaTeX `\caption{}`. Panel labels ("Panel A: ...") inside multi-panel figures are fine.
 

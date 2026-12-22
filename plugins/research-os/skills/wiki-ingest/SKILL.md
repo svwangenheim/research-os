@@ -2,7 +2,7 @@
 name: wiki-ingest
 description: Ingest a source into a thematic research wiki — PDF, markdown, Office doc, or citation string — running source placement, summary, concept/method/dataset updates, and the log entry. Use on "add this paper", "ingest this", or when a new source should enter the knowledge base.
 argument-hint: "[--wiki <theme>] [path/to/file.pdf | path/to/file.md | 'Author Year Title']"
-allowed-tools: Read, Write, Edit, Bash, Glob, Grep, Task
+allowed-tools: Read, Write, Edit, Bash, Glob, Grep, Agent, Task
 ---
 
 # Wiki Ingest
@@ -276,8 +276,8 @@ Mandatory quality standard for this workflow:
    *canonical* page this ingest would create or extend — in `30_concepts/`,
    `40_methods/`, `50_datasets/`, `60_people_institutions/` — goes through
    the five-critic council first, exactly as in `/wiki-push` Step 3b: five
-   parallel `Task` calls with `subagent_type=wiki-promotion-council` and
-   `context: fork`, one per role, then 5/5 or 4/5 writes, 3/5 proposes, and
+   parallel `Agent` calls with `subagent_type=wiki-promotion-council`, one
+   per role and never as a conversation fork, then 5/5 or 4/5 writes, 3/5 proposes, and
    2-or-fewer discards with the reason logged.
 
    The canonicity critic earns its place here: a new source is the most

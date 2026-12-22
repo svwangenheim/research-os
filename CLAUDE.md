@@ -35,6 +35,7 @@ research-os/
 ├── 00_admin/process/             # Session journals
 ├── docs/PROVENANCE.md            # What came from where, at which upstream commit
 ├── scripts/install-hooks.sh      # Installs .githooks as core.hooksPath
+├── tests/test_hooks.py           # Runs every hook against a throwaway project
 ├── plugins/research-os/
 │   ├── skills/                   # Slash commands (one dir per skill, SKILL.md + Level-3 files)
 │   ├── agents/                   # Worker and critic agents, each pinned to model + effort
@@ -56,7 +57,10 @@ research-os/
 python plugins/research-os/scripts/check_plugin_integrity.py
 python plugins/research-os/scripts/check_surface_sync.py
 
-# Install the pre-commit hook that runs them
+# After any change under hooks/ (CI runs it too)
+python tests/test_hooks.py
+
+# Install the pre-commit hook that runs the two gates
 bash scripts/install-hooks.sh
 
 # Pipeline graph
@@ -69,7 +73,7 @@ python plugins/research-os/scripts/generate_wiki_moc.py
 python plugins/research-os/scripts/generate_dashboard.py
 ```
 
-Bypass the gate only with `SKIP_INTEGRITY_GATE=1` and record the reason in the commit body. CI (`.github/workflows/gates.yml`) runs both checkers on every pull request, so a bypassed commit surfaces there.
+Bypass the gate only with `SKIP_INTEGRITY_GATE=1` and record the reason in the commit body. CI (`.github/workflows/gates.yml`) runs both checkers and the hook tests on every pull request, so a bypassed commit surfaces there.
 
 ---
 
@@ -114,4 +118,4 @@ This plugin is built on three upstream repos; drift is reviewed roughly bimonthl
 |---|---|
 | [clo-author](https://github.com/hugosantanna/clo-author) | The research pipeline: skills, agents, hooks, rules, progressive disclosure. |
 | [ARS](https://github.com/Imbad0202/academic-research-skills) | The integrity layer: citation triangulation, anachronism audit, PRISMA. |
-| [claude-code-my-workflow](https://github.com/pedrohcgs/claude-code-my-workflow) | Harness patterns: hooks over instructions, model/effort routing, forked verification, deterministic self-governance. |
+| [claude-code-my-workflow](https://github.com/pedrohcgs/claude-code-my-workflow) | Harness patterns: hooks over instructions, model/effort routing, fresh-context verification, deterministic self-governance. |

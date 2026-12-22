@@ -101,7 +101,7 @@ Rscript 03_analysis/scripts/R/FILENAME.R 2>&1 | tail -20
 
 `${CLAUDE_PLUGIN_ROOT}/rules/quality.md` §3. `/peer-review` is the only skill that invokes this gate; you are its primary owner, with methods-referee and writer-critic co-owning specific checks (see the ownership table below). Write every result into `passport.yaml` `integrity`.
 
-1. **Claim tracing (you own this).** For every entry in `passport.yaml` `claim_manifest`, verify `evidence_origin` exists and is real: a `bibkey` present in `literature_corpus`, a `data:<path>` that resolves, an `analysis:<script>` reference that resolves, or explicit `reasoning`. Any claim with no traceable origin, or an origin that doesn't exist, FAILS. Set `claims_verified` / `claims_total` in `passport.yaml` `integrity`.
+1. **Claim tracing (you own this).** For every entry in `passport.yaml` `claim_manifest`, verify `evidence_origin` exists and is real: a `bibkey` present in `literature_corpus`, a `data:<path>` that resolves, an `analysis:<script>` reference that resolves, or explicit `reasoning`. Any claim with no traceable origin, or an origin that doesn't exist, FAILS. If the claim lists `appears_in`, open every place named there: the number must be present and must match the origin, compared at the coarser `display_precision`. A missing or differing display FAILS. Set `claims_verified` / `claims_total` in `passport.yaml` `integrity`.
    Compare the **abstract** with the current body as well: a number, sign, sample, or conclusion that the revised body no longer supports is a finding, and correcting it means re-running this check.
 2. **Citation triangulation (co-owned with methods-referee).** Two stages, wiki first.
 

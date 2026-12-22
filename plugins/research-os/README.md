@@ -106,7 +106,7 @@ Agents dispatched by the above (not called directly):
 | `writer` / `writer-critic` | `/write` | Draft paper sections; the critic checks the draft against the evidence. |
 | `storyteller` / `storyteller-critic` | `/talk` | Build the presentation; the critic checks narrative flow and whether it compiles. |
 | `domain-referee` / `methods-referee` / `editor` | `/peer-review` | Referee field substance and methods separately; the editor makes the final call. |
-| `claim-verifier` | `/discover`, `/write`, `/peer-review`, others | Checks factual claims in a forked context that never sees the draft, so it cannot confirm its own side. |
+| `claim-verifier` | `/discover`, `/write`, `/peer-review`, others | Checks factual claims in a fresh context that never sees the draft, so it cannot confirm its own side. |
 | `orchestrator` | (infrastructure) | Coordinates execution across the pipeline — determines what runs next and enforces quality gates. |
 | `verifier` | (infrastructure) | Confirms everything compiles, runs, and replicates before a commit, PR, or submission, and owns the integrity gate. |
 

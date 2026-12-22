@@ -2,7 +2,7 @@
 name: diagnose
 description: Root-cause a wrong or failing empirical result with a disciplined reproduce, minimise, hypothesise, instrument, fix loop instead of guessing and poking. Use when the user says "why is my regression wrong", "this number changed", "my script errors out", "the result won't reproduce", "debug this", "this estimate looks wrong", "it worked yesterday", or when a replication check FAILs and you need to find which step drifted. Tuned for research code (R, Python, Julia, Stata) where the bug is usually a silent wrong number, not a crash. NOT a code-quality review with no specific symptom (use /peer-review --code) and NOT a whole-paper numeric audit (use /peer-review --replicate).
 argument-hint: "[file, script, or a short description of the symptom] [--no-fix]"
-allowed-tools: Read, Write, Edit, Grep, Glob, Bash, Task
+allowed-tools: Read, Write, Edit, Grep, Glob, Bash, Agent, Task
 disable-model-invocation: true
 ---
 
@@ -33,6 +33,8 @@ State the bug as a falsifiable gap before touching anything:
 - **Tolerance:** what separates "same" from "different", keyed to where *expected* came from. A prior run on this machine → machine epsilon plus display rounding. A published table → rounding plus a little slack (~1e-3). A hand calculation → ~0.01. A theoretical prediction → an economic-significance band, not a decimal.
 
 Do not chase 1e-12 floating-point noise, and do not wave away a 5% gap. If expected and actual cannot both be stated, the task is *understanding*, not diagnosis — stop and clarify.
+
+**Check the contract.** Before calling it a bug, state in a few lines what the function or pipeline is documented to do, whether the reported case is one it is meant to handle, and what the correct result would be. A caller that breaks the contract is not a bug in the callee; it is at most a missing check or an unclear description. If the intended behaviour is not written down anywhere and the answer changes the fix, ask before editing.
 
 ## Phase 1 — Reproduce deterministically
 
@@ -68,7 +70,7 @@ The usual suspects in research code, all of which run without an error message:
 - **Sample** — a filter that runs before rather than after a transform, an outlier rule applied inconsistently.
 - **Environment** — a package version bump that changed a default, a moved seed, locale or encoding.
 
-For a genuinely ambiguous bug, fan out the top competing hypotheses to parallel `Task` subagents with `context: fork`, one per hypothesis, each instructed to try to **confirm its own cause** against the minimal example and report back. Three is the practical ceiling.
+For a genuinely ambiguous bug, fan out the top competing hypotheses to parallel subagents (the `Agent` tool, `subagent_type=general-purpose`), one per hypothesis, each in a fresh context and each instructed to try to **confirm its own cause** against the minimal example and report back. Three is the practical ceiling.
 
 ### Phase 3b — Reduce, so you do not launder a guess
 
@@ -112,6 +114,8 @@ Unless `--no-fix`:
    | Environment | pin versions (`/submit environment`); `set.seed()` at the top of each script |
 
    Propose it. Do not silently install a test suite.
+
+**Several problems found?** Keep finding and fixing apart. First list them without editing: severity, `file:line`, the claim, the evidence you actually ran, the proposed fix. Mark anything you did not run as UNVERIFIED. Then fix only the ones the user picks.
 
 With `--no-fix`, stop once the root cause is named and report it for the user to fix by hand. Use this when the file is load-bearing or shared.
 

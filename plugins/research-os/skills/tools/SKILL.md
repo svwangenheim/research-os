@@ -2,7 +2,7 @@
 name: tools
 description: Utility subcommands — graph, commit, compile, validate-bib, lint, journal, context, dashboard, deploy, learn, upgrade, permission-check. Lightweight project maintenance with no multi-agent orchestration. Use for any of those verbs by name.
 argument-hint: "[subcommand: graph | commit | compile | validate-bib | lint | journal | context | dashboard | deploy | learn | upgrade | permission-check] [args] [--open]"
-allowed-tools: Read,Grep,Glob,Write,Edit,Bash,Task
+allowed-tools: Read,Grep,Glob,Write,Edit,Bash,Agent,Task
 ---
 
 # Tools
@@ -69,7 +69,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/graph.py" selftest
 ```
 
 ### `/tools commit [message]` — Git Commit
-Stage changes, create commit, optionally create PR and merge.
+Stage changes and create a commit. It stops there: pushing, opening a PR, and merging happen only when the user asks for them.
 - Run `git status` to identify changes
 - Stage relevant files (never stage `.env`, credentials, or `.claude/state/` files)
 - Create commit with a descriptive message
@@ -195,7 +195,7 @@ Then check `ask`, then `allow`. Report the first matching rule per class and the
 
 **Step 4 — Check the hard-protected set.** Some paths are protected by Claude Code itself, above the settings layers. Writes and edits to the permission surface under `.claude/` — `settings.json`, `settings.local.json`, and the hooks configuration — always require explicit approval, whatever `defaultMode` is and whatever the `allow` list says. A permission system that the thing it constrains could silently edit is not a permission system. If the call targets one of these, that is the whole explanation: the prompt came from above the five layers, and adding an `allow` entry will not remove it.
 
-Also check the plugin's own `PreToolUse` hooks (`${CLAUDE_PLUGIN_ROOT}/hooks/hooks.json`). `git-guardrails.py` denies destructive git operations and `protect-files.py` denies writes to a basename deny-list, both independently of settings and both **before** the permission layers are consulted. A denial from a hook names the hook in its message, so if the user saw a hook name, stop there: the settings layers never ran. The user `deny` list deliberately duplicates part of `git-guardrails.py` as defence in depth, so a given command may match both — say which one actually fired.
+Also check the plugin's own `PreToolUse` hooks (`${CLAUDE_PLUGIN_ROOT}/hooks/hooks.json`). `git-guardrails.py` denies destructive git operations (and a merge, pull, or rebase over uncommitted changes) and `protect-files.py` denies writes to a basename deny-list, both independently of settings and both **before** the permission layers are consulted. A denial from a hook names the hook in its message, so if the user saw a hook name, stop there: the settings layers never ran. The user `deny` list deliberately duplicates part of `git-guardrails.py` as defence in depth, so a given command may match both — say which one actually fired.
 
 **Step 5 — Report.**
 

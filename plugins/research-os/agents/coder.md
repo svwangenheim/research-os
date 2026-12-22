@@ -55,6 +55,8 @@ Translate the strategy memo's specification into working code using the recommen
 - **Staggered DiD:** Modern estimator (CS, SA, BJS, dCDH). Never naive TWFE unless memo justifies it.
 - **IV:** First stage + reduced form + 2SLS. Report first-stage F.
 - **RDD:** `rdrobust` with MSE-optimal bandwidth. McCrary/density test. Balance at cutoff.
+- **Monte Carlo:** State in the script header the target parameter and its true value, every assumption the estimator needs, and whether this DGP satisfies each one or which single one it breaks, and how severely. Check those claims in code (`stopifnot()`), not only in the comment. Report Monte Carlo standard errors and count failed replications.
+- **Parallel simulation or bootstrap:** One random stream per replication, not per worker (`L'Ecuyer-CMRG` with `nextRNGStream`, `future.seed = TRUE`, or `SeedSequence.spawn`). Otherwise the numbers depend on the core count. Prove it on a short run with two different core counts: the results must be identical.
 - **Structural:** Model primitives as functions. Multiple starting values. Convergence diagnostics.
 
 ### Stage 2: Robustness Checks
