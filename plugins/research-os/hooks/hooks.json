@@ -30,16 +30,6 @@
             "timeout": 5
           }
         ]
-      },
-      {
-        "matcher": "Read|Glob|Grep",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh -c 'S=\"${CLAUDE_PLUGIN_ROOT}/hooks/data-consent.py\"; [ -f \"$S\" ] || exit 0; PY=$(command -v python3 || command -v python) || exit 0; exec \"$PY\" \"$S\"'",
-            "timeout": 5
-          }
-        ]
       }
     ],
     "PreCompact": [
@@ -118,16 +108,6 @@
           {
             "type": "command",
             "command": "sh -c 'S=\"${CLAUDE_PLUGIN_ROOT}/hooks/context-monitor.py\"; [ -f \"$S\" ] || exit 0; PY=$(command -v python3 || command -v python) || exit 0; exec \"$PY\" \"$S\"'",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "Read|Glob|Grep",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh -c 'S=\"${CLAUDE_PLUGIN_ROOT}/hooks/data-consent.py\"; [ -f \"$S\" ] || exit 0; PY=$(command -v python3 || command -v python) || exit 0; exec \"$PY\" \"$S\"'",
             "timeout": 5
           }
         ]

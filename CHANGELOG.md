@@ -8,6 +8,12 @@ Version numbers track `plugins/research-os/.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+### Removed (2026-12-23)
+
+- **The read-consent hook** (`hooks/data-consent.py`), which prompted far too
+  often. Restricted paths are now guarded by the deny rules in Claude Code
+  settings; see `rules/confidential-data.md`.
+
 ### Removed (2026-12-22)
 
 - **research-os is now the research workflow and the wiki, nothing else.**

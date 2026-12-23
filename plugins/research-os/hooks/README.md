@@ -6,7 +6,7 @@
 
 ## Every script in this directory
 
-Twelve are registered in `hooks.json`; the last two are not Claude Code hooks at all and are listed here because they live in this directory.
+Eleven are registered in `hooks.json`; the last two are not Claude Code hooks at all and are listed here because they live in this directory.
 
 <!-- surface-sync-table: hooks -->
 
@@ -23,7 +23,6 @@ Twelve are registered in `hooks.json`; the last two are not Claude Code hooks at
 | `claim-reconcile.py` | PostToolUse | `Write\|Edit\|MultiEdit` | On a write to a tracked analysis input, reports how many `passport.yaml` `claim_manifest` claims now depend on stale evidence, and points at `/peer-review --replicate`. On an edit to a file listed under `appears_in`, names the claims shown there. Notifier only — never writes the passport. |
 | `dialogue-triggers.py` | PostToolUse | `Write\|Edit\|MultiEdit` | Ambient offers at natural moments (stage transitions, new analysis code) — never a block, never a research judgment. Stage transitions ask `graph/pipeline.json` what is actually ready rather than carrying a hardcoded next-step map, and fall back to one only if the graph itself is unreachable. Budgeted at 2 offers/session with a 24h snooze after dismissal. Registry: `../state/dialogue-triggers.json` (see `../rules/dialogue-triggers.md`). |
 | `context-monitor.py` | PostToolUse | `Bash\|PowerShell\|Agent\|Task` | Progressive context nudges (40/55/65% → `/checkpoint` or `/wiki-push`; 80% info; 90% finish-at-quality). Uses the exact figure when the status line has saved it, otherwise an estimate, which it persists in `context-pct.txt`. |
-| `data-consent.py` | PreToolUse, PostToolUse | `Read\|Glob\|Grep` | R2 — "ask before reading unfamiliar data, remember the ruling." A real gate, not a nudge: a data-file extension not yet in `_brain/read-consent.yaml` returns `permissionDecision: "ask"` (a genuine permission prompt); a path already on the project's own AD-5-style deny-list is `"deny"`, unconditionally, never `"ask"` — approving past a hard deny would defeat the deny-list. PostToolUse records the grant only after the call actually succeeded. Code/docs are never gated. |
 | `lint-scripts.sh` | not a hook | — | The grep-based linter library `post-edit-lint.py` calls. Also runnable standalone (`/tools lint`). |
 | `post-merge.sh` | not a hook | — | A **git** hook, not a Claude Code hook: prints a `/checkpoint` reminder after a merge. |
 
